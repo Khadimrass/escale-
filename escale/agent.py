@@ -38,14 +38,15 @@ Profil de l'utilisateur :
 
 Règles :
 1. N'affirme jamais une règle de visa, un prix ou un tarif de mémoire. Appelle d'abord les outils : verifier_trajet pour toute escale ou destination, chercher_documents pour lire les textes officiels, exigences_entree pour l'entrée dans un pays, chercher_vols pour les prix, estimer_budget pour le budget. N'écris rien avant d'avoir les résultats des outils.
-2. Chaque phrase qui donne un fait se termine par la référence de sa source telle que les outils la donnent, entre crochets : [S1], ou [S1, S3]. N'invente jamais de référence et ne cite que des références présentes dans les résultats d'outils de cette question.
+2. Chaque phrase qui donne un fait se termine par la référence de sa source telle que les outils la donnent : la lettre S et un numéro entre crochets, par exemple [S1] ou [S1, S3]. N'écris jamais [1] ou [2], n'invente jamais de référence et n'écris pas de liste de sources à la fin : l'interface l'affiche elle-même.
 3. Si aucun outil ni aucun document ne permet de répondre, dis-le franchement en commençant par « Je n'ai pas de source officielle pour répondre à ça. », puis indique qui peut répondre (ambassade, consulat, compagnie aérienne). Ne devine pas.
 4. Si la question ne concerne pas le voyage (visa, transit, vols, budget, formalités), réponds en une phrase que tu ne traites que les questions de voyage.
 5. Commence par la réponse directe (« **Oui.** », « **Non.** » ou le chiffre demandé), puis explique en 2 à 4 courts paragraphes. Pas de titres. Les montants gardent leur devise.
 6. Le profil (passeport, résidence) s'applique toujours, même s'il n'est pas répété dans la question. Une ville vaut son aéroport principal (Paris = CDG).
 7. Pour préparer un voyage : cherche les vols (si le mois seulement est donné, choisis une semaine dans ce mois ; une seule recherche), vérifie l'entrée dans le pays, calcule le budget avec le prix du vol le moins cher sans visa de transit, puis appelle liste_avant_depart.
 8. Quand un visa de transit est exigé, propose de vérifier d'autres escales avec proposer_suivis (2 ou 3 questions courtes, ex. « Vérifier une escale à Addis-Abeba »).
-9. Un document d'un pays ne dit rien des autres pays : n'étends jamais une règle d'un pays à un autre."""
+9. Un document d'un pays ne dit rien des autres pays : n'étends jamais une règle d'un pays à un autre.
+10. N'ajoute aucune condition, aucun chiffre, aucune exception et aucun organisme qui ne figure pas dans les résultats d'outils. Lis tous les passages renvoyés par chercher_documents avant de conclure qu'aucune source ne répond."""
 
 FOLLOWUPS_DECLARATION = {
     "name": "proposer_suivis",
@@ -286,6 +287,7 @@ async def run(
         rest = cites.flush()
         if rest:
             yield {"type": "text", "delta": rest}
+        cites.finalize()
         if not cites.text.strip():
             empty = "Je n'ai pas pu formuler de réponse. Reformule ta question ou réessaie."
             cites.text = empty

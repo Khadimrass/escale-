@@ -26,3 +26,18 @@ def test_helpers():
     long = "Ce paragraphe affirme quelque chose d'important sur les visas sans donner la moindre source, ce qui pose problème."
     assert unsourced_paragraphs(long) == [long]
     assert unsourced_paragraphs(long + "[1]") == []
+
+
+def test_raw_numbers_and_handwritten_bibliography_are_removed():
+    c = CitationStream(known={"S1"})
+    c.feed("**Oui.** Il faut un VTA [S1]. Visa à l'arrivée [2].\n\n[1] France-Visas / Code des visas\n[2] Ministère malgache")
+    c.flush()
+    assert c.finalize() == "**Oui.** Il faut un VTA [1]. Visa à l'arrivée."
+    assert c.invalid == ["[2]"]
+
+
+def test_sources_heading_paragraph_is_dropped():
+    c = CitationStream()
+    c.feed("Réponse [S1].\n\n**Sources :**\n- [S1] France-Visas")
+    c.flush()
+    assert c.finalize() == "Réponse [1]."
