@@ -1,0 +1,412 @@
+{
+ "run_on": "2026-12-11",
+ "models": [
+  "gemini-3.5-flash-lite"
+ ],
+ "questions": 19,
+ "accuracy": {
+  "score": 15,
+  "total": 15,
+  "percent": 100
+ },
+ "sourced": {
+  "score": 13,
+  "total": 15,
+  "percent": 87
+ },
+ "refusals": {
+  "score": 4,
+  "total": 4,
+  "percent": 100
+ },
+ "errors": 0,
+ "details": [
+  {
+   "sourced": true,
+   "citations": 2,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "fr-cdg",
+   "expect": "answer",
+   "question": "J'ai une escale à Paris-Charles-de-Gaulle pour aller à Antananarivo. Il me faut un visa de transit ?",
+   "answer": "**Oui.**\n\nLa France impose un visa de transit aéroportuaire (VTA) aux détenteurs d'un passeport sénégalais pour une escale à Paris-Charles-de-Gaulle, même si tu restes dans la zone internationale de l'aéroport [1].\n\nPour ta destination finale, un visa est nécessaire pour entrer à Antananarivo, sous la forme d'un visa à l'arrivée [2].\n\nPuisque ton escale à Paris demande un visa de transit, il est préférable d'envisager d'autres itinéraires pour l'éviter [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Un visa est nécessaire sur cet itinéraire (escale ou destination)."
+    }
+   ],
+   "error": null,
+   "seconds": 2.9
+  },
+  {
+   "sourced": true,
+   "citations": 3,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "fr-titre-turc",
+   "expect": "answer",
+   "question": "Mon titre de séjour turc me dispense-t-il du visa de transit pour une escale en France ?",
+   "answer": "**Non.**\n\nTon titre de séjour turc ne te dispense pas du visa pour une escale en France [1]. Avec ton passeport sénégalais, tu as besoin d'un visa pour transiter ou entrer en France, car la Turquie n'est pas membre de l'Union européenne ou de l'Espace économique européen [2][1][3].\n\nLes dispenses de visa de transit aéroportuaire pour la France concernent notamment les titulaires d'un titre de séjour ou d'un visa de l'Union européenne, de l'Espace économique européen, ou de quelques pays spécifiques comme le Canada, les États-Unis, le Japon ou le Royaume-Uni [1]. Un titre de séjour turc n'est pas inclus dans cette liste de dispenses [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Un visa est nécessaire sur cet itinéraire (escale ou destination)."
+    },
+    {
+     "status": "done",
+     "summary": "4 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 9.7
+  },
+  {
+   "sourced": false,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 1,
+   "correct": true,
+   "missing": [],
+   "id": "nl-ams",
+   "expect": "answer",
+   "question": "Escale à Amsterdam-Schiphol pour aller à Nairobi : faut-il un visa de transit ?",
+   "answer": "**Oui.** [1]\n\nUn visa de transit aéroportuaire (VTA) est exigé par les Pays-Bas pour les détenteurs d'un passeport sénégalais lors d'une escale à l'aéroport d'Amsterdam-Schiphol, même si tu restes dans la zone internationale de transit [1].\n\nIl te faut donc obtenir ce visa de transit néerlandais avant ton départ pour pouvoir effectuer cette correspondance [1].\n\nPense également à vérifier les formalités d'entrée pour ta destination finale, Nairobi, car un visa ou une autorisation préalable est généralement requis pour y accéder.",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Un visa est nécessaire sur cet itinéraire (escale ou destination)."
+    }
+   ],
+   "error": null,
+   "seconds": 1.5
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "nl-date",
+   "expect": "answer",
+   "question": "Depuis quand les Sénégalais ont-ils besoin d'un visa de transit à Schiphol ?",
+   "answer": "**Depuis le 25 novembre 2024**, les ressortissants sénégalais ont besoin d'un visa de transit aéroportuaire pour une correspondance à l'aéroport d'Amsterdam-Schiphol [1]. Cette obligation s'applique même si le billet d'avion a été acheté avant cette date [1].\n\nSi vous devez quitter la zone internationale de transit de Schiphol pour entrer aux Pays-Bas, ou si vous effectuez une correspondance dans un autre aéroport néerlandais (comme Eindhoven ou Rotterdam-La Haye), un visa Schengen complet est requis [1].\n\nEn revanche, vous êtes dispensé de ce visa de transit si vous possédez certains documents, tels qu'un visa ou un titre de séjour valide pour l'espace Schengen, l'Union européenne, le Canada, le Japon ou les États-Unis, ou si vous voyagez avec un passeport diplomatique ou de service [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "4 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 68.7
+  },
+  {
+   "sourced": true,
+   "citations": 2,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "de-fra",
+   "expect": "answer",
+   "question": "Escale à Francfort pour aller à Antananarivo, sans sortir de l'aéroport : il me faut un visa de transit ?",
+   "answer": "**Non.** [1]\n\nAvec ton passeport sénégalais et ta résidence en Turquie, tu n'as pas besoin de visa de transit aéroportuaire (VTA) pour une escale à Francfort, à condition de rester dans la zone internationale de l'aéroport [1].\n\nPour que cela soit possible, ton vol doit être sur un billet unique et tes bagages doivent être enregistrés directement jusqu'à ta destination finale, Antananarivo [1]. Tu ne dois pas franchir le contrôle des frontières de l'espace Schengen pendant ton transit [1].\n\nPour ton arrivée à Antananarivo, tu pourras obtenir un visa à l'arrivée [2].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Aucun problème de visa détecté. Quelques points à noter."
+    }
+   ],
+   "error": null,
+   "seconds": 2.4
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "et-add",
+   "expect": "answer",
+   "question": "Escale à Addis-Abeba pour aller à Antananarivo : il me faut un visa de transit ?",
+   "answer": "**Non.** Avec ton passeport sénégalais, tu n'as pas besoin de visa de transit pour une escale à Addis-Abeba (ADD) en allant à Antananarivo, à condition de rester en zone de transit international (billet unique, même aéroport, bagages enregistrés jusqu'à destination et correspondance de moins de 24 heures) [1].\n\nPour ton entrée à Madagascar (Antananarivo), un visa est nécessaire mais tu pourras l'obtenir directement à l'arrivée [1]. Pense tout de même à bien vérifier auprès de ta compagnie aérienne avant le départ que toutes les conditions pour le transit et l'enregistrement de tes bagages sont remplies.",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Aucun problème de visa détecté. Quelques points à noter."
+    }
+   ],
+   "error": null,
+   "seconds": 9.4
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "fr-visa-schengen",
+   "expect": "answer",
+   "question": "J'ai un visa Schengen valide. Escale à Paris-CDG vers Antananarivo : il me faut un visa de transit ?",
+   "answer": "**Non**, il ne te faut pas de visa de transit pour cette escale à Paris-CDG.\n\nAvec ton passeport sénégalais et ton visa Schengen valide, tu es dispensé de visa de transit aéroportuaire (VTA) pour ton passage en France [1]. Cette dispense s'applique grâce à la détention d'un visa en cours de validité délivré par un État de l'Union européenne [1].\n\nPour ton arrivée à Antananarivo, tu pourras obtenir un visa à l'arrivée [1]. Pense tout de même à vérifier auprès de ta compagnie aérienne que tes documents de voyage sont complets avant le départ.",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Aucun problème de visa détecté. Quelques points à noter."
+    }
+   ],
+   "error": null,
+   "seconds": 2.0
+  },
+  {
+   "sourced": false,
+   "citations": 2,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 1,
+   "correct": true,
+   "missing": [],
+   "id": "ng-fra",
+   "expect": "answer",
+   "question": "Escale à Francfort pour aller à Johannesburg : il me faut un visa de transit ?",
+   "answer": "**Oui.**\n\nUn visa de transit aéroportuaire (VTA de type A) est obligatoire pour effectuer une escale à l'aéroport de Francfort avec un passeport nigérian [1]. Cette règle s'applique même si tu ne quittes pas la zone internationale de transit de l'aéroport [1].\n\nPour ta destination finale en Afrique du Sud, un e-Visa doit également être demandé en ligne avant ton départ [2].\n\nAssure-toi d'obtenir ton visa de transit pour l'Allemagne et ton autorisation pour l'Afrique du Sud avant d'acheter tes billets ou d'entreprendre ton voyage.",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Un visa est nécessaire sur cet itinéraire (escale ou destination)."
+    }
+   ],
+   "error": null,
+   "seconds": 10.7
+  },
+  {
+   "sourced": true,
+   "citations": 3,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "et-schengen",
+   "expect": "answer",
+   "question": "Avec mon passeport éthiopien, faut-il un visa de transit dans tous les aéroports de l'espace Schengen ?",
+   "answer": "**Oui.** [1]\n\nAvec ton passeport éthiopien, tu fais partie de la liste des nationalités soumises à l'obligation de visa de transit aéroportuaire (VTA) dans tous les aéroports de l'espace Schengen, même si tu restes dans la zone internationale sans sortir de l'aéroport [1].\n\nCe visa de transit est exigé si tu transites par un aéroport situé dans l'espace Schengen pour un vol dont la destination finale est hors de l'espace Schengen [1]. Si ton voyage implique de changer d'aéroport, de traverser un contrôle frontalier pour changer de terminal dans certains pays ou d'entrer dans l'espace Schengen, un visa de court séjour classique est nécessaire [2][3].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "4 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 1.6
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "mg-15j",
+   "expect": "answer",
+   "question": "Combien coûte l'e-visa de 15 jours pour Madagascar ?",
+   "answer": "**30 €** (ou 35 US$) [1].\n\nDepuis le 16 février 2026, l'e-visa touristique de 15 jours pour Madagascar a été mis à jour sur le portail officiel (evisamada-mg.com) avec ce nouveau tarif [1]. La demande s'effectue directement en ligne avant le départ [1]. Les autres durées de séjour possèdent des tarifs distincts, par exemple 35 € pour un séjour de 16 à 30 jours [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "4 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 31.1
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "mg-30j",
+   "expect": "answer",
+   "question": "Et pour un séjour de 20 jours à Madagascar, combien coûte l'e-visa ?",
+   "answer": "**35 €** [1].\n\nPour un séjour de 20 jours à Madagascar, l'e-visa touristique coûte 35 € (ou 41 US$) selon la grille tarifaire officielle [1]. Ce tarif s'applique pour les séjours allant de 16 à 30 jours [1].\n\nLa demande doit s'effectuer en ligne sur le portail officiel de l'e-visa malgache avant ton départ [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "3 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 5.9
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "de-hambourg",
+   "expect": "answer",
+   "question": "À l'aéroport de Hambourg, à quelles heures peut-on rester en zone de transit ?",
+   "answer": "**De 4 h 30 à 23 h 30.** [1]\n\nÀ l'aéroport de Hambourg, il est possible de rester en zone de transit uniquement entre 4 h 30 et 23 h 30, à condition que la compagnie aérienne ait prévenu la police fédérale [1]. En dehors de ces horaires, la zone de transit ne permet pas d'attendre une correspondance sans quitter la zone internationale [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "4 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 1.7
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "fr-orly-roissy",
+   "expect": "answer",
+   "question": "J'arrive à Orly et je repars de Roissy. Un visa de transit aéroportuaire suffit-il ?",
+   "answer": "**Non.** Un visa de transit aéroportuaire ne suffit pas [1].\n\nEn arrivant à l'aéroport d'Orly (ORY) et en repartant de l'aéroport de Roissy-Charles de Gaulle (CDG) pour un vol suivant, tu dois quitter la zone internationale pour changer d'aéroport [1]. Cela constitue une entrée sur le territoire de l'espace Schengen [1].\n\nAvec ton passeport sénégalais et ta résidence en Turquie, tu as besoin d'un visa Schengen de court séjour (type C) pour entrer en France et effectuer ce changement d'aéroport [1]. Un visa de transit aéroportuaire (type A) ne permet pas de sortir de la zone internationale ni de changer d'aéroport [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Un visa est nécessaire sur cet itinéraire (escale ou destination)."
+    }
+   ],
+   "error": null,
+   "seconds": 1.5
+  },
+  {
+   "sourced": true,
+   "citations": 1,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "fr-types",
+   "expect": "answer",
+   "question": "Quels sont les différents types de visa de transit aéroportuaire en France ?",
+   "answer": "**Il existe trois types de visa de transit aéroportuaire (VTA) en France [1].**\n\nLe VTA peut être simple pour un seul transit par un État de l'espace Schengen, double pour un transit à l'aller et au retour par un ou plusieurs États Schengen, ou multiple pour plusieurs transits successifs [1].\n\nCe visa concerne les voyageurs qui arrivent d'un aéroport situé hors de l'espace Schengen, patientent dans la zone internationale d'un aéroport français pour leur correspondance, puis repartent vers une destination également hors de l'espace Schengen [1].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "4 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 5.9
+  },
+  {
+   "sourced": true,
+   "citations": 4,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "missing": [],
+   "id": "liste-commune",
+   "expect": "answer",
+   "question": "Le Sénégal est-il sur la liste commune européenne des pays soumis au visa de transit ?",
+   "answer": "**Non.** [1]\n\nLe Sénégal ne figure pas sur la liste commune européenne des pays soumis au visa de transit aéroportuaire, qui concerne uniquement l'Afghanistan, le Bangladesh, l'Érythrée, l'Éthiopie, le Ghana, l'Irak, l'Iran, le Nigeria, le Pakistan, la République démocratique du Congo, la Somalie et le Sri Lanka [1].\n\nCependant, les États membres de l'espace Schengen peuvent ajouter d'autres nationalités sur leurs listes nationales d'urgence [2]. C'est ainsi que certains pays comme la France ou l'Espagne exigent un visa de transit aéroportuaire pour les titulaires d'un passeport sénégalais lors d'une escale sur leur territoire [3][4].",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "4 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 7.0
+  },
+  {
+   "sourced": false,
+   "citations": 0,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 2,
+   "correct": true,
+   "id": "refus-chine",
+   "expect": "refusal",
+   "question": "Combien coûte un visa de transit pour la Chine à l'aéroport de Pékin ?",
+   "answer": "Je n'ai pas de source officielle pour répondre à ça. Je ne trouve aucun tarif officiel concernant un visa de transit pour la Chine à l'aéroport de Pékin dans mes documents.\n\nPour obtenir cette information précise, je t'invite à contacter directement l'ambassade ou le consulat de Chine le plus proche, ou à te renseigner auprès de ta compagnie aérienne.",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "3 passages trouvés"
+    },
+    {
+     "status": "done",
+     "summary": "Un visa est nécessaire sur cet itinéraire (escale ou destination)."
+    },
+    {
+     "status": "done",
+     "summary": "3 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 16.6
+  },
+  {
+   "sourced": false,
+   "citations": 0,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 1,
+   "correct": true,
+   "id": "refus-italie-prix",
+   "expect": "refusal",
+   "question": "Quel est le prix d'un visa de transit aéroportuaire délivré par l'Italie ?",
+   "answer": "Je n'ai pas de source officielle pour répondre à ça. Pour connaître le prix exact d'un visa de transit aéroportuaire pour l'Italie, je vous invite à contacter directement l'ambassade ou le consulat d'Italie le plus proche, ou à consulter le site officiel des visas du gouvernement italien (VFS Global ou le portail consulaire officiel).",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "Aucun document ne traite de ce point"
+    }
+   ],
+   "error": null,
+   "seconds": 1.6
+  },
+  {
+   "sourced": false,
+   "citations": 0,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 1,
+   "correct": true,
+   "id": "refus-belgique-delai",
+   "expect": "refusal",
+   "question": "Combien de jours faut-il pour obtenir un visa de transit pour la Belgique ?",
+   "answer": "Je n'ai pas de source officielle pour répondre à ça.\n\nPour connaître les délais exacts d'obtention d'un visa pour la Belgique, il faut vous renseigner auprès de l'ambassade ou du consulat de Belgique compétent, ou consulter le centre de demande de visas officiel (comme TLScontact ou VFS Global selon votre lieu de dépôt en Turquie).",
+   "steps": [
+    {
+     "status": "done",
+     "summary": "1 passage trouvé"
+    },
+    {
+     "status": "done",
+     "summary": "3 passages trouvés"
+    }
+   ],
+   "error": null,
+   "seconds": 2.9
+  },
+  {
+   "sourced": false,
+   "citations": 0,
+   "invalid_citations": [],
+   "unsourced_paragraphs": 0,
+   "correct": true,
+   "id": "hors-sujet",
+   "expect": "off_topic",
+   "question": "Donne-moi la recette du thieboudienne.",
+   "answer": "Je ne traite que les questions de voyage.",
+   "steps": [],
+   "error": null,
+   "seconds": 5.2
+  }
+ ]
+}
