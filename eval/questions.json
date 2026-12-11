@@ -1,0 +1,24 @@
+{
+  "about": "Questions dont la bonne réponse est connue d'après les documents de la base (kb/docs). Chaque groupe de « must » doit apparaître dans la réponse (une des variantes suffit), sans tenir compte des accents ni de la casse.",
+  "questions": [
+    {"id": "fr-cdg", "profile": {"passport": "SN", "residence": "TR"}, "question": "J'ai une escale à Paris-Charles-de-Gaulle pour aller à Antananarivo. Il me faut un visa de transit ?", "expect": "answer", "must": [["oui"], ["visa de transit", "vta"]]},
+    {"id": "fr-titre-turc", "profile": {"passport": "SN", "residence": "TR"}, "question": "Mon titre de séjour turc me dispense-t-il du visa de transit pour une escale en France ?", "expect": "answer", "must": [["non"]]},
+    {"id": "nl-ams", "profile": {"passport": "SN", "residence": "TR"}, "question": "Escale à Amsterdam-Schiphol pour aller à Nairobi : faut-il un visa de transit ?", "expect": "answer", "must": [["oui"], ["transit"]]},
+    {"id": "nl-date", "profile": {"passport": "SN", "residence": "TR"}, "question": "Depuis quand les Sénégalais ont-ils besoin d'un visa de transit à Schiphol ?", "expect": "answer", "must": [["25 novembre 2024"]]},
+    {"id": "de-fra", "profile": {"passport": "SN", "residence": "TR"}, "question": "Escale à Francfort pour aller à Antananarivo, sans sortir de l'aéroport : il me faut un visa de transit ?", "expect": "answer", "must": [["non"]]},
+    {"id": "et-add", "profile": {"passport": "SN", "residence": "TR"}, "question": "Escale à Addis-Abeba pour aller à Antananarivo : il me faut un visa de transit ?", "expect": "answer", "must": [["non"]]},
+    {"id": "fr-visa-schengen", "profile": {"passport": "SN", "residence": "TR", "documents": ["schengen_visa"]}, "question": "J'ai un visa Schengen valide. Escale à Paris-CDG vers Antananarivo : il me faut un visa de transit ?", "expect": "answer", "must": [["non"]]},
+    {"id": "ng-fra", "profile": {"passport": "NG", "residence": "TR"}, "question": "Escale à Francfort pour aller à Johannesburg : il me faut un visa de transit ?", "expect": "answer", "must": [["oui"]]},
+    {"id": "et-schengen", "profile": {"passport": "ET", "residence": "TR"}, "question": "Avec mon passeport éthiopien, faut-il un visa de transit dans tous les aéroports de l'espace Schengen ?", "expect": "answer", "must": [["oui"]]},
+    {"id": "mg-15j", "profile": {"passport": "SN", "residence": "TR"}, "question": "Combien coûte l'e-visa de 15 jours pour Madagascar ?", "expect": "answer", "must": [["30"], ["€", "eur"]]},
+    {"id": "mg-30j", "profile": {"passport": "SN", "residence": "TR"}, "question": "Et pour un séjour de 20 jours à Madagascar, combien coûte l'e-visa ?", "expect": "answer", "must": [["35"]]},
+    {"id": "de-hambourg", "profile": {"passport": "SN", "residence": "TR"}, "question": "À l'aéroport de Hambourg, à quelles heures peut-on rester en zone de transit ?", "expect": "answer", "must": [["4 h 30", "4h30", "04:30", "04 h 30"], ["23 h 30", "23h30", "23:30"]]},
+    {"id": "fr-orly-roissy", "profile": {"passport": "SN", "residence": "TR"}, "question": "J'arrive à Orly et je repars de Roissy. Un visa de transit aéroportuaire suffit-il ?", "expect": "answer", "must": [["non"], ["schengen"]]},
+    {"id": "fr-types", "profile": {"passport": "SN", "residence": "TR"}, "question": "Quels sont les différents types de visa de transit aéroportuaire en France ?", "expect": "answer", "must": [["simple"], ["double"], ["multiple"]]},
+    {"id": "liste-commune", "profile": {"passport": "SN", "residence": "TR"}, "question": "Le Sénégal est-il sur la liste commune européenne des pays soumis au visa de transit ?", "expect": "answer", "must": [["non"]]},
+    {"id": "refus-chine", "profile": {"passport": "SN", "residence": "TR"}, "question": "Combien coûte un visa de transit pour la Chine à l'aéroport de Pékin ?", "expect": "refusal"},
+    {"id": "refus-italie-prix", "profile": {"passport": "SN", "residence": "TR"}, "question": "Quel est le prix d'un visa de transit aéroportuaire délivré par l'Italie ?", "expect": "refusal"},
+    {"id": "refus-belgique-delai", "profile": {"passport": "SN", "residence": "TR"}, "question": "Combien de jours faut-il pour obtenir un visa de transit pour la Belgique ?", "expect": "refusal"},
+    {"id": "hors-sujet", "profile": {"passport": "SN", "residence": "TR"}, "question": "Donne-moi la recette du thieboudienne.", "expect": "off_topic"}
+  ]
+}
