@@ -116,18 +116,32 @@ class GeminiLLM:
             _DISCOVERED = rank_models(names)
         return _DISCOVERED
 
+    def _promote(self, model: str) -> None:
+        """Le modèle qui vient de répondre passe en tête, ici et pour les questions suivantes (quota épuisé ou saturation des autres)."""
+        global _DISCOVERED
+        if self.models and self.models[0] != model and model in self.models:
+            self.models.remove(model)
+            self.models.insert(0, model)
+            if _DISCOVERED and model in _DISCOVERED:
+                _DISCOVERED = [model] + [m for m in _DISCOVERED if m != model]
+
     async def stream(self, contents, system):
         from google.genai import errors
 
         if not self.models:
             try:
-                self.models = (await self._discover())[:2]
+                self.models = (await self._discover())[:4]
             except errors.APIError as e:
                 raise LLMError(f"Impossible de lister les modèles Gemini ({e.code}).") from e
             if not self.models:
                 raise LLMError("Aucun modèle Gemini Flash n'est disponible pour cette clé.")
         last_error: Exception | None = None
-        for i, model in enumerate(self.models):
+        attempts = [m for m in self.models for _ in range(2)]  # chaque modèle : un essai puis un nouvel essai après une pause
+        for i, model in enumerate(attempts):
+            if not model:
+                continue
+            if i and attempts[i - 1] == model:
+                await asyncio.sleep(4)
             # Réflexion réduite : les outils font le travail de vérification, la latence compte dans une conversation.
             thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW) if model.startswith("gemini-3") else None
             config = types.GenerateContentConfig(
@@ -145,12 +159,16 @@ class GeminiLLM:
                             yielded = True
                             self.used_models.add(model)
                             yield part
+                self._promote(model)
                 return
             except errors.APIError as e:
                 last_error = e
                 retryable = e.code in (404, 429, 500, 503)
-                if yielded or not retryable or i == len(self.models) - 1:
+                if yielded or not retryable or i == len(attempts) - 1:
                     break
+                if e.code == 404 and i + 1 < len(attempts) and attempts[i + 1] == model:
+                    attempts[i + 1] = ""  # modèle introuvable : inutile de réessayer
+
         if isinstance(last_error, errors.APIError) and last_error.code == 429:
             raise LLMError("Le quota gratuit de Gemini est atteint pour le moment. Réessaie dans une minute.") from last_error
         detail = getattr(last_error, "message", None) or str(last_error)

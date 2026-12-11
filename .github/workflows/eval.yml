@@ -9,6 +9,10 @@ on:
         description: "Identifiants de questions séparés par des virgules (vide = toutes)"
         required: false
         default: ""
+      models:
+        description: "Modèles Gemini à utiliser, séparés par des virgules (vide = choix automatique)"
+        required: false
+        default: ""
   schedule:
     - cron: "41 7 1 * *"
 
@@ -29,6 +33,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ONLY: ${{ inputs.only }}
+          GEMINI_MODELS: ${{ inputs.models }}
       - name: Publier les scores
         run: |
           git config user.name "github-actions[bot]"
