@@ -101,6 +101,10 @@ async def main(only: set[str] | None, pause: float) -> int:
         details.append(g)
         mark = "OK " if g["correct"] else "NON"
         print(f"[{mark}] {q['id']:<22} sourcée={g['sourced']!s:<5} {g['seconds']} s {error or ''}", flush=True)
+        if only:
+            for st in steps:
+                print(f"    · {st['status']}: {st['summary']}")
+            print("    " + text.replace("\n", "\n    "), flush=True)
 
     answers = [d for d in details if d["expect"] == "answer"]
     refusals = [d for d in details if d["expect"] in ("refusal", "off_topic")]
