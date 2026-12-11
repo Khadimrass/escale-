@@ -1,0 +1,64 @@
+import asyncio
+
+from fake_llm import FakeLLM, call, text
+
+from escale import agent
+from escale.travel.models import Profile
+
+SN = Profile(passport="SN", residence="TR")
+
+
+def run(llm, question="Escale à Paris, il me faut un visa ?", **kw):
+    async def collect():
+        return [ev async for ev in agent.run(question, SN, "TRY", llm=llm, **kw)]
+
+    return asyncio.run(collect())
+
+
+def test_tool_call_then_cited_answer():
+    llm = FakeLLM(
+        [
+            [call("verifier_trajet", destination="TNR", escales=["CDG"])],
+            [text("**Oui.** Il te faut un visa de transit à Paris [S"), text("1]. "), text("Inventé [S7].")],
+        ]
+    )
+    events = run(llm)
+    kinds = [e["type"] for e in events]
+    assert kinds[:3] == ["step", "widget", "step"]
+    assert events[1]["kind"] == "stamp" and events[1]["data"]["tone"] == "visa"
+    final = events[-1]
+    assert final["type"] == "final"
+    assert final["text"] == "**Oui.** Il te faut un visa de transit à Paris [1]. Inventé ."
+    assert final["sources"][0]["id"] == "fr-vta" and final["sources"][0]["n"] == 1
+    assert final["stats"]["invalid_citations"] == ["S7"]
+    # Le résultat de l'outil a bien été renvoyé au modèle.
+    response = llm.seen[1][-1].parts[0].function_response
+    assert response.name == "verifier_trajet" and response.response["result"]["transits"][0]["status"] == "required"
+
+
+def test_tool_error_is_reported_to_model_and_user():
+    llm = FakeLLM([[call("verifier_trajet", destination="Atlantide")], [text("Je n'ai pas trouvé cet aéroport.")]])
+    events = run(llm)
+    err = [e for e in events if e["type"] == "step" and e["status"] == "error"]
+    assert err and "introuvable" in err[0]["summary"]
+    assert "error" in llm.seen[1][-1].parts[0].function_response.response
+
+
+def test_followups_widget_and_history():
+    llm = FakeLLM([[call("proposer_suivis", questions=["Vérifier Addis-Abeba", "Vérifier Doha"])], [text("Voilà.")]])
+    events = run(llm, history=[{"role": "user", "text": "Bonjour"}, {"role": "assistant", "text": "Salut[1]"}])
+    assert {"type": "widget", "kind": "followups", "data": {"questions": ["Vérifier Addis-Abeba", "Vérifier Doha"]}} in events
+    first_turn = llm.seen[0]
+    assert first_turn[1].parts[0].text == "Salut"  # anciennes citations retirées
+    assert first_turn[-1].parts[0].text.startswith("Escale à Paris")
+
+
+def test_missing_key_gives_clear_error(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    events = run(None)
+    assert events == [{"type": "error", "message": "La clé Gemini n'est pas configurée sur le serveur (GEMINI_API_KEY)."}]
+
+
+def test_system_prompt_contains_profile():
+    s = agent.system_prompt(SN, "TRY", "IST")
+    assert "Sénégal (SN)" in s and "Turquie" in s and "Istanbul (IST)" in s

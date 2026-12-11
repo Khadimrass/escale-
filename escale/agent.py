@@ -1,0 +1,247 @@
+"""Agent Escale : boucle Gemini avec appels d'outils, diffusée sous forme d'événements.
+
+Événements produits (un dict par événement) :
+  step     {id, label, status: running|done|error, summary?}
+  widget   {kind: stamp|flight|budget|checklist|followups, data}
+  text     {delta}                      morceau de réponse, citations déjà renumérotées
+  final    {text, sources, stats}       réponse complète et sources citées, dans l'ordre
+  error    {message}
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import time
+from collections.abc import AsyncIterator
+from datetime import date
+from typing import Protocol
+
+from google.genai import types
+
+from . import tools
+from .citations import CitationStream, strip_citations
+from .travel import datastore as ds
+from .travel.models import Profile
+
+MAX_MODEL_TURNS = 7
+TOOL_TIMEOUT = 100
+
+SYSTEM_PROMPT = """Tu es Escale, un assistant de voyage qui vérifie les visas, les escales, les vols et le budget. Tu tutoies l'utilisateur et tu réponds en français, simplement.
+
+Profil de l'utilisateur :
+- Passeport : {passport_name} ({passport})
+- Pays de résidence : {residence_name}
+- Monnaie : {currency}
+- Aéroport de départ habituel : {home}
+- Date du jour : {today}
+
+Règles :
+1. N'affirme jamais une règle de visa, un prix ou un tarif de mémoire. Appelle d'abord les outils : verifier_trajet pour toute escale ou destination, chercher_documents pour lire les textes officiels, exigences_entree pour l'entrée dans un pays, chercher_vols pour les prix, estimer_budget pour le budget. N'écris rien avant d'avoir les résultats des outils.
+2. Chaque phrase qui donne un fait se termine par la référence de sa source telle que les outils la donnent, entre crochets : [S1], ou [S1, S3]. N'invente jamais de référence et ne cite que des références présentes dans les résultats d'outils de cette question.
+3. Si aucun outil ni aucun document ne permet de répondre, dis-le franchement en commençant par « Je n'ai pas de source officielle pour répondre à ça. », puis indique qui peut répondre (ambassade, consulat, compagnie aérienne). Ne devine pas.
+4. Si la question ne concerne pas le voyage (visa, transit, vols, budget, formalités), réponds en une phrase que tu ne traites que les questions de voyage.
+5. Commence par la réponse directe (« **Oui.** », « **Non.** » ou le chiffre demandé), puis explique en 2 à 4 courts paragraphes. Pas de titres. Les montants gardent leur devise.
+6. Le profil (passeport, résidence) s'applique toujours, même s'il n'est pas répété dans la question. Une ville vaut son aéroport principal (Paris = CDG).
+7. Pour préparer un voyage : cherche les vols (si le mois seulement est donné, choisis une semaine dans ce mois ; une seule recherche), vérifie l'entrée dans le pays, calcule le budget avec le prix du vol le moins cher sans visa de transit, puis appelle liste_avant_depart.
+8. Quand un visa de transit est exigé, propose de vérifier d'autres escales avec proposer_suivis (2 ou 3 questions courtes, ex. « Vérifier une escale à Addis-Abeba »).
+9. Un document d'un pays ne dit rien des autres pays : n'étends jamais une règle d'un pays à un autre."""
+
+FOLLOWUPS_DECLARATION = {
+    "name": "proposer_suivis",
+    "description": "Affiche 2 ou 3 questions de suivi que l'utilisateur peut poser en un clic.",
+    "parameters": {
+        "type": "object",
+        "properties": {"questions": {"type": "array", "items": {"type": "string"}}},
+        "required": ["questions"],
+    },
+}
+
+
+class LLM(Protocol):
+    def stream(self, contents: list[types.Content], system: str) -> AsyncIterator[types.Part]: ...
+
+
+class LLMError(Exception):
+    pass
+
+
+def declarations() -> list[types.FunctionDeclaration]:
+    return [
+        types.FunctionDeclaration(name=d["name"], description=d["description"], parameters_json_schema=d["parameters"])
+        for d in [*tools.DECLARATIONS, FOLLOWUPS_DECLARATION]
+    ]
+
+
+class GeminiLLM:
+    """Client Gemini ; bascule sur un modèle plus léger si le premier est saturé ou indisponible."""
+
+    def __init__(self, api_key: str | None = None, models: list[str] | None = None):
+        from google import genai
+
+        key = api_key or os.environ.get("GEMINI_API_KEY")
+        if not key:
+            raise LLMError("La clé Gemini n'est pas configurée sur le serveur (GEMINI_API_KEY).")
+        self.client = genai.Client(api_key=key)
+        env_models = [m.strip() for m in os.environ.get("GEMINI_MODELS", "").split(",") if m.strip()]
+        self.models = models or env_models or ["gemini-flash-latest", "gemini-flash-lite-latest"]
+        self.config_tools = [types.Tool(function_declarations=declarations())]
+        self.used_models: set[str] = set()
+
+    async def stream(self, contents, system):
+        from google.genai import errors
+
+        last_error: Exception | None = None
+        for i, model in enumerate(self.models):
+            config = types.GenerateContentConfig(
+                system_instruction=system,
+                tools=self.config_tools,
+                automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+            )
+            yielded = False
+            try:
+                stream = await self.client.aio.models.generate_content_stream(model=model, contents=contents, config=config)
+                async for chunk in stream:
+                    for cand in chunk.candidates or []:
+                        for part in (cand.content.parts if cand.content else None) or []:
+                            yielded = True
+                            self.used_models.add(model)
+                            yield part
+                return
+            except errors.APIError as e:
+                last_error = e
+                retryable = e.code in (404, 429, 500, 503)
+                if yielded or not retryable or i == len(self.models) - 1:
+                    break
+        if isinstance(last_error, errors.APIError) and last_error.code == 429:
+            raise LLMError("Le quota gratuit de Gemini est atteint pour le moment. Réessaie dans une minute.") from last_error
+        raise LLMError(f"Gemini n'a pas pu répondre ({getattr(last_error, 'code', '?')}).") from last_error
+
+
+def system_prompt(profile: Profile, currency: str, home: str) -> str:
+    return SYSTEM_PROMPT.format(
+        passport_name=ds.country_name(profile.passport),
+        passport=profile.passport,
+        residence_name=ds.country_name(profile.residence) if profile.residence else "non indiqué",
+        currency=currency,
+        home=f"{ds.airport(home)['city']} ({home})" if ds.airport(home) else home,
+        today=date.today().isoformat(),
+    )
+
+
+def history_contents(history: list[dict]) -> list[types.Content]:
+    """Messages précédents (texte seul, sans les anciennes citations), limités aux 6 derniers."""
+    out = []
+    for m in history[-6:]:
+        text = strip_citations(m.get("text", "")).strip()
+        if text:
+            out.append(types.Content(role="user" if m.get("role") == "user" else "model", parts=[types.Part.from_text(text=text)]))
+    return out
+
+
+def _summary(name: str, result: dict) -> str:
+    if name == "verifier_trajet":
+        return result.get("verdict", "")
+    if name == "chercher_documents":
+        n = len(result.get("passages", []))
+        return f"{n} passage{'s' if n > 1 else ''} trouvé{'s' if n > 1 else ''}" if n else "Aucun document ne traite de ce point"
+    if name == "chercher_vols":
+        c = result.get("cheapest_without_transit_visa") or result.get("cheapest")
+        return f"Le moins cher : {c['price']:,.0f} {c['currency']}".replace(",", " ") if c else "Aucun vol trouvé"
+    if name == "estimer_budget":
+        return f"Total : {result['total_target']:,.0f} {result['currency']}".replace(",", " ")
+    if name == "exigences_entree":
+        return f"{result.get('country')} : {result.get('status')}"
+    return ""
+
+
+async def run(
+    question: str,
+    profile: Profile,
+    currency: str = "TRY",
+    home: str | None = None,
+    history: list[dict] | None = None,
+    llm: LLM | None = None,
+) -> AsyncIterator[dict]:
+    started = time.monotonic()
+    reg = tools.SourceRegistry()
+    home = tools.home_airport(profile, home)
+    system = system_prompt(profile, currency, home)
+    contents = history_contents(history or []) + [types.Content(role="user", parts=[types.Part.from_text(text=question)])]
+    cites = CitationStream()
+    tool_calls = 0
+    step_no = 0
+
+    try:
+        llm = llm or GeminiLLM()
+        for _ in range(MAX_MODEL_TURNS):
+            model_parts: list[types.Part] = []
+            calls: list[types.FunctionCall] = []
+            async for part in llm.stream(contents, system):
+                model_parts.append(part)
+                if part.function_call:
+                    calls.append(part.function_call)
+                elif part.text and not part.thought:
+                    cites.known = set(reg.items)
+                    delta = cites.feed(part.text)
+                    if delta:
+                        yield {"type": "text", "delta": delta}
+            if not model_parts:
+                break
+            contents.append(types.Content(role="model", parts=model_parts))
+            if not calls:
+                break
+
+            responses = []
+            for call in calls:
+                step_no += 1
+                tool_calls += 1
+                sid = f"t{step_no}"
+                args = dict(call.args or {})
+                if call.name == "proposer_suivis":
+                    questions = [q for q in args.get("questions", []) if isinstance(q, str) and q.strip()][:3]
+                    yield {"type": "widget", "kind": "followups", "data": {"questions": questions}}
+                    responses.append(types.Part.from_function_response(name=call.name, response={"result": "affiché"}))
+                    continue
+                yield {"type": "step", "id": sid, "label": tools.step_label(call.name, args, profile), "status": "running"}
+                try:
+                    result = await asyncio.wait_for(tools.run_tool(call.name, args, profile, currency, reg), TOOL_TIMEOUT)
+                    widget = result.pop("_widget", None)
+                    if widget:
+                        yield {"type": "widget", **widget}
+                    yield {"type": "step", "id": sid, "status": "done", "summary": _summary(call.name, result)}
+                    payload = {"result": result}
+                except (tools.ToolError, TypeError, ValueError) as e:
+                    msg = str(e) if isinstance(e, tools.ToolError) else f"Paramètres invalides pour {call.name}."
+                    yield {"type": "step", "id": sid, "status": "error", "summary": msg}
+                    payload = {"error": msg}
+                except TimeoutError:
+                    msg = "Le service n'a pas répondu à temps."
+                    yield {"type": "step", "id": sid, "status": "error", "summary": msg}
+                    payload = {"error": msg}
+                responses.append(types.Part.from_function_response(name=call.name, response=payload))
+            contents.append(types.Content(role="user", parts=responses))
+        else:
+            yield {"type": "text", "delta": cites.feed("\n\nJe me suis arrêté là : la question demandait trop d'étapes.")}
+
+        rest = cites.flush()
+        if rest:
+            yield {"type": "text", "delta": rest}
+        if not cites.text.strip():
+            empty = "Je n'ai pas pu formuler de réponse. Reformule ta question ou réessaie."
+            cites.text = empty
+            yield {"type": "text", "delta": empty}
+        sources = [{"n": i + 1, "ref": r, **reg.items[r]} for i, r in enumerate(cites.order)]
+        yield {
+            "type": "final",
+            "text": cites.text.strip(),
+            "sources": sources,
+            "stats": {
+                "tool_calls": tool_calls,
+                "invalid_citations": cites.invalid,
+                "available_sources": len(reg.items),
+                "seconds": round(time.monotonic() - started, 1),
+            },
+        }
+    except LLMError as e:
+        yield {"type": "error", "message": str(e)}
