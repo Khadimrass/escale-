@@ -115,7 +115,10 @@ class GeminiLLM:
                     break
         if isinstance(last_error, errors.APIError) and last_error.code == 429:
             raise LLMError("Le quota gratuit de Gemini est atteint pour le moment. Réessaie dans une minute.") from last_error
-        raise LLMError(f"Gemini n'a pas pu répondre ({getattr(last_error, 'code', '?')}).") from last_error
+        detail = getattr(last_error, "message", None) or str(last_error)
+        if isinstance(last_error, errors.APIError) and last_error.code in (400, 401, 403) and "API key" in (detail or ""):
+            raise LLMError("La clé Gemini configurée sur le serveur est refusée par Google.") from last_error
+        raise LLMError(f"Gemini n'a pas pu répondre ({getattr(last_error, 'code', '?')} : {detail[:200]}).") from last_error
 
 
 def system_prompt(profile: Profile, currency: str, home: str) -> str:

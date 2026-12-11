@@ -4,6 +4,11 @@ name: Évaluation
 # et publie les scores affichés sur la page « Sources officielles ».
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Identifiants de questions séparés par des virgules (vide = toutes)"
+        required: false
+        default: ""
   schedule:
     - cron: "41 7 1 * *"
 
@@ -20,9 +25,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e .
-      - run: python -m eval.run --pause 15
+      - run: python -m eval.run --pause 15 ${ONLY:+--only "$ONLY"}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ONLY: ${{ inputs.only }}
       - name: Publier les scores
         run: |
           git config user.name "github-actions[bot]"
