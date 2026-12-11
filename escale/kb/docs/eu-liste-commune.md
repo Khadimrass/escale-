@@ -1,0 +1,2 @@
+## Liste commune à tous les États Schengen
+Les ressortissants de douze pays ont besoin d'un visa de transit aéroportuaire dans tous les aéroports de l'espace Schengen : Afghanistan, Bangladesh, Érythrée, Éthiopie, Ghana, Irak, Iran, Nigeria, Pakistan, République démocratique du Congo, Somalie et Sri Lanka. Cette liste figure à l'annexe IV du Code des visas (annexe 7A du manuel des visas). Le Sénégal n'y figure pas : pour un passeport sénégalais, l'obligation dépend de la liste nationale du pays d'escale.

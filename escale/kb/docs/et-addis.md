@@ -1,0 +1,2 @@
+## Correspondance longue à Addis-Abeba avec Ethiopian Airlines
+Ethiopian Airlines loge à l'hôtel les passagers dont la correspondance à Addis-Abeba dure de 8 à 24 heures, même si un autre vol avec une attente plus courte existe ; le bon d'hôtel se retire à l'aéroport de départ sans frais. L'hôtel Ethiopian Skylight se trouve dans le terminal et compte 97 chambres. La page de la compagnie ne mentionne aucun visa de transit pour une correspondance à Addis-Abeba sans sortir de l'aéroport.

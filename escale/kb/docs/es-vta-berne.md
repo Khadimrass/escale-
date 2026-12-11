@@ -1,0 +1,2 @@
+## Liste plus ancienne publiée par l'ambassade d'Espagne à Berne
+L'ambassade d'Espagne à Berne publie une liste nationale plus courte : Cameroun, Côte d'Ivoire, Cuba, Djibouti, Gambie, Guinée, Guinée-Bissau, Inde, Liberia, Mali, Congo-Brazzaville, Sierra Leone, Syrie, Togo et Yémen. Elle dispense de VTA les titulaires d'un visa ou d'un titre de séjour permettant le retour délivré par un État de l'UE, de l'EEE ou la Suisse, par Andorre, le Canada, les États-Unis, le Japon, Saint-Marin ou les territoires néerlandais d'outre-mer.

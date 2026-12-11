@@ -1,0 +1,5 @@
+## Liste nationale espagnole (ambassade d'Espagne à New Delhi)
+En plus de la liste commune européenne, l'Espagne exige un visa de transit aéroportuaire pour toute escale dans un aéroport espagnol des ressortissants de : Burkina Faso, Cameroun, Centrafrique, Tchad, Côte d'Ivoire, Cuba, Djibouti, Gambie, Guinée, Guinée-Bissau, Haïti, Inde, Kenya, Liberia, Mali, Mauritanie, Palestine, Congo-Brazzaville, Sénégal, Sierra Leone, Soudan, Syrie, Tadjikistan, Togo, Turquie, Ouzbékistan et Yémen. D'autres ambassades d'Espagne publient encore une liste plus courte : pour ces nationalités, il vaut mieux confirmer auprès du consulat avant d'acheter.
+
+## Changement de terminal et délai en Espagne
+Le visa de transit ne permet pas d'entrer dans l'espace Schengen : si la correspondance impose de changer de terminal en passant un contrôle aux frontières, il faut un visa Schengen. Le consulat a 15 jours calendaires pour décider, délai qui peut aller jusqu'à 45 jours en cas d'entretien ou de documents supplémentaires.

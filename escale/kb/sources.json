@@ -1,0 +1,174 @@
+{
+  "documents": [
+    {
+      "id": "eu-code-visas",
+      "title": "Règlement (CE) n° 810/2009, Code communautaire des visas, article 3",
+      "publisher": "Union européenne",
+      "country": "UE",
+      "kind": "Règlement",
+      "url": "https://legislation.gov.uk/eur/2009/810/pdfs/eur_20090810_2020-02-02_en.pdf",
+      "read_on": "2026-12-11",
+      "check": ["airport transit visa", "Annex IV"]
+    },
+    {
+      "id": "eu-liste-commune",
+      "title": "Liste commune UE des nationalités soumises au visa de transit aéroportuaire (annexe 7A)",
+      "publisher": "Commission européenne",
+      "country": "UE",
+      "kind": "Liste officielle",
+      "url": "https://ec.europa.eu/home-affairs/system/files/2021-08/annex_7a_atv_common_list_en.pdf",
+      "read_on": "2026-12-09",
+      "check": ["Afghanistan", "Sri Lanka"]
+    },
+    {
+      "id": "fr-vta",
+      "title": "France-Visas : le visa de transit aéroportuaire",
+      "publisher": "Ministère de l'Europe et des Affaires étrangères",
+      "country": "France",
+      "kind": "Page officielle",
+      "url": "https://france-visas.gouv.fr/visa-de-transit-aeroportuaire",
+      "read_on": "2026-12-11",
+      "check": ["Sénégal", "transit aéroportuaire"]
+    },
+    {
+      "id": "nl-vta",
+      "title": "NetherlandsWorldwide : visa de transit pour la Centrafrique, le Tchad, la Mauritanie et le Sénégal",
+      "publisher": "Gouvernement des Pays-Bas",
+      "country": "Pays-Bas",
+      "kind": "Page officielle",
+      "url": "https://netherlandsworldwide.nl/visa-the-netherlands/visa-required-transit-car-chad-mauritania-senegal",
+      "read_on": "2026-12-11",
+      "check": ["Senegal", "25 November 2024"]
+    },
+    {
+      "id": "de-vta",
+      "title": "Auswärtiges Amt : Flughafentransitvisum (FAQ n° 33)",
+      "publisher": "Ministère fédéral des Affaires étrangères",
+      "country": "Allemagne",
+      "kind": "Page officielle",
+      "url": "https://www.auswaertiges-amt.de/de/service/fragenkatalog-node/33-airporttransitvisum-606472",
+      "read_on": "2026-12-11",
+      "check": ["Flughafentransitvisum", "Frankfurt"]
+    },
+    {
+      "id": "es-vta",
+      "title": "Ministerio de Asuntos Exteriores : visado de tránsito aeroportuario",
+      "publisher": "Ambassade d'Espagne à New Delhi",
+      "country": "Espagne",
+      "kind": "Page officielle",
+      "url": "https://exteriores.gob.es/Embajadas/nuevadelhi/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
+      "read_on": "2026-12-11",
+      "check": ["Senegal", "airport transit"]
+    },
+    {
+      "id": "es-vta-berne",
+      "title": "Ministerio de Asuntos Exteriores : airport transit visas (ambassade à Berne)",
+      "publisher": "Ambassade d'Espagne à Berne",
+      "country": "Espagne",
+      "kind": "Page officielle",
+      "url": "https://www.exteriores.gob.es/Embajadas/berna/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
+      "read_on": "2026-12-11",
+      "check": ["airport transit"]
+    },
+    {
+      "id": "be-vta",
+      "title": "Office des étrangers : visa de transit aéroportuaire",
+      "publisher": "SPF Intérieur, Belgique",
+      "country": "Belgique",
+      "kind": "Page officielle",
+      "url": "https://dofi.ibz.be/fr/themes/entry/border-control/visa/visa-type-visa-de-transit-aeroportuaire",
+      "read_on": "2026-12-09",
+      "check": ["transit"]
+    },
+    {
+      "id": "lu-vta",
+      "title": "Liste des nationalités soumises au visa de transit aéroportuaire (Benelux)",
+      "publisher": "VFS Global pour les Pays-Bas",
+      "country": "Luxembourg",
+      "kind": "Liste officielle",
+      "url": "https://www.vfsglobal.com/one-pager/netherlands/uae/english/pdf/Lijst-visumplichtige-nationaliteite-luchthaventransitvisum.pdf",
+      "read_on": "2026-12-09",
+      "check": []
+    },
+    {
+      "id": "gr-vta",
+      "title": "VisaGuide : qui a besoin d'un visa pour la Grèce",
+      "publisher": "VisaGuide.World",
+      "country": "Grèce",
+      "kind": "Source secondaire",
+      "url": "https://visaguide.world/europe/greece-visa/who-needs-greece-visa",
+      "read_on": "2026-12-09",
+      "check": []
+    },
+    {
+      "id": "uk-datv",
+      "title": "UK visa requirements for international carriers",
+      "publisher": "Gouvernement du Royaume-Uni",
+      "country": "Royaume-Uni",
+      "kind": "Page officielle",
+      "url": "https://www.gov.uk/government/publications/uk-visa-requirements-list-for-carriers/uk-visa-requirements-for-international-carriers",
+      "read_on": "2026-12-09",
+      "check": ["transit"]
+    },
+    {
+      "id": "mg-evisa",
+      "title": "Madagascar : nouveaux tarifs de l'e-visa (avis du portail officiel evisamada-mg.com)",
+      "publisher": "VisasNews",
+      "country": "Madagascar",
+      "kind": "Presse spécialisée",
+      "url": "https://visasnews.com/madagascar-triple-le-prix-de-son-visa-electronique-de-15-jours/",
+      "read_on": "2026-12-11",
+      "check": ["16 février 2026", "evisamada"]
+    },
+    {
+      "id": "mg-budget",
+      "title": "Le Mag Voyage : le mois le moins cher pour partir à Madagascar",
+      "publisher": "Le Mag Voyage",
+      "country": "Madagascar",
+      "kind": "Repère de budget",
+      "url": "https://www.lemagvoyage.fr/madagascar/mois-moins-cher-partir-madagascar/",
+      "read_on": "2026-12-09",
+      "check": []
+    },
+    {
+      "id": "et-addis",
+      "title": "Ethiopian Airlines : escales à Addis-Abeba",
+      "publisher": "Ethiopian Airlines",
+      "country": "Éthiopie",
+      "kind": "Compagnie aérienne",
+      "url": "https://www.ethiopianairlines.com/at/de/services/services-at-the-airport/addis-ababa-stopovers",
+      "read_on": "2026-12-11",
+      "check": ["Addis"]
+    },
+    {
+      "id": "passport-index",
+      "title": "Passport Index dataset : exigences d'entrée par nationalité",
+      "publisher": "Ilya Ilyankou (jeu de données ouvert)",
+      "country": "Monde",
+      "kind": "Jeu de données",
+      "url": "https://github.com/ilyankou/passport-index-dataset",
+      "read_on": "2026-12-09",
+      "check": []
+    },
+    {
+      "id": "google-flights",
+      "title": "Google Flights (via SerpApi) : prix et horaires",
+      "publisher": "Google",
+      "country": "Monde",
+      "kind": "Prix en direct",
+      "url": "https://www.google.com/travel/flights",
+      "read_on": null,
+      "check": []
+    },
+    {
+      "id": "taux-bce",
+      "title": "Taux de change de référence de la BCE (API Frankfurter)",
+      "publisher": "Banque centrale européenne",
+      "country": "UE",
+      "kind": "Taux de change",
+      "url": "https://www.frankfurter.app/",
+      "read_on": null,
+      "check": []
+    }
+  ]
+}
