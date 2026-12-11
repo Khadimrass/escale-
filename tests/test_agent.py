@@ -99,3 +99,8 @@ def test_turn_is_retried_once_when_gemini_fails_before_writing(monkeypatch):
     monkeypatch.setattr(agent.asyncio, "sleep", no_sleep)
     events = run(FlakyLLM())
     assert events[-1]["type"] == "final" and events[-1]["text"] == "Réponse après nouvel essai."
+
+
+def test_trailing_list_is_dropped_when_checklist_card_is_shown():
+    assert agent.drop_trailing_list("Budget : 66 620 TRY [1].\n\n* Réserver\n* Demander le visa") == "Budget : 66 620 TRY [1]."
+    assert agent.drop_trailing_list("- seul paragraphe") == "- seul paragraphe"

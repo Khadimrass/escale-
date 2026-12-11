@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 import time
 from collections.abc import AsyncIterator
 from datetime import date
@@ -221,6 +222,14 @@ def _summary(name: str, result: dict) -> str:
     return ""
 
 
+def drop_trailing_list(text: str) -> str:
+    """La liste à cocher est déjà affichée en carte : on retire sa copie en fin de réponse."""
+    paras = text.split("\n\n")
+    while len(paras) > 1 and all(re.match(r"^\s*(?:[-*•]|\d+[.)])\s+", ln) for ln in paras[-1].splitlines() if ln.strip()):
+        paras.pop()
+    return "\n\n".join(paras).strip()
+
+
 async def run(
     question: str,
     profile: Profile,
@@ -237,6 +246,7 @@ async def run(
     cites = CitationStream()
     tool_calls = 0
     step_no = 0
+    checklist_shown = False
 
     try:
         llm = llm or GeminiLLM()
@@ -293,6 +303,7 @@ async def run(
                         TOOL_TIMEOUT,
                     )
                     widget = result.pop("_widget", None)
+                    checklist_shown = checklist_shown or bool(widget and widget["kind"] == "checklist")
                     if widget:
                         yield {"type": "widget", **widget}
                     yield {"type": "step", "id": sid, "status": "done", "summary": _summary(call.name, result)}
@@ -314,6 +325,8 @@ async def run(
         if rest:
             yield {"type": "text", "delta": rest}
         cites.finalize()
+        if checklist_shown:
+            cites.text = drop_trailing_list(cites.text)
         if not cites.text.strip():
             empty = "Je n'ai pas pu formuler de réponse. Reformule ta question ou réessaie."
             cites.text = empty
