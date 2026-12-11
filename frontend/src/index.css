@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+/* Couleurs du canevas Escale : pétrole et menthe, tampons de passeport en violet et vert */
+@theme {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-ink: #16232b;
+  --color-soft: #4e5d66;
+  --color-line: #d7dfd9;
+  --color-paper: #f1f4ef;
+  --color-card: #ffffff;
+  --color-petrol: #1f4e5f;
+  --color-petrol-dk: #163a47;
+  --color-violet: #5b3fa0;
+  --color-green: #2b7348;
+  --color-amber: #8a5a12;
+  --color-mint: #bedfd4;
+  --color-mint-lt: #e7f7f2;
+  --color-on-petrol: #d9ece6;
+  --color-cite: #e3eae5;
+}
+
+@layer base {
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-petrol);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-petrol);
+}
+a:hover {
+  color: var(--color-petrol-dk);
+}
+
+:focus-visible {
+  outline: 3px solid #f2c14e;
+  outline-offset: 2px;
+}
+
+textarea::placeholder,
+input::placeholder {
+  color: #6b7a82;
+}
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--color-petrol);
+  animation: caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  main {
+    background: #fff !important;
+  }
+}
