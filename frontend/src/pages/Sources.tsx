@@ -103,7 +103,7 @@ export default function SourcesPage() {
                     </td>
                     <td className="border-t border-line px-3.5 py-3 text-sm">{d.country}</td>
                     <td className="border-t border-line px-3.5 py-3 text-sm text-soft">{d.kind}</td>
-                    <td className="border-t border-line px-3.5 py-3 font-mono text-[13px] whitespace-nowrap">{shortDate(d.checked_on ?? d.read_on) || "—"}</td>
+                    <td className="border-t border-line px-3.5 py-3 font-mono text-[13px] whitespace-nowrap">{shortDate(d.status === "ok" || d.status === "changed" ? (d.checked_on ?? d.read_on) : d.read_on) || "—"}</td>
                     <td className="border-t border-line px-3.5 py-3">
                       <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap ${st.cls}`}>
                         <Icon name={st.icon} size={14} stroke={2.2} /> {st.label}
