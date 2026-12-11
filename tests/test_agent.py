@@ -75,5 +75,5 @@ def test_rank_models_prefers_stable_flash():
         "gemini-embedding-001",
         "gemini-flash-latest",
     ]
-    assert agent.rank_models(names)[:3] == ["gemini-3.0-flash", "gemini-2.5-flash", "gemini-flash-latest"]
+    assert agent.rank_models(names)[:3] == ["gemini-2.5-flash-lite", "gemini-3.0-flash", "gemini-2.5-flash"]
     assert "gemini-2.5-flash-image" not in agent.rank_models(names)

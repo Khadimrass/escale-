@@ -79,7 +79,11 @@ _EXCLUDED = ("image", "tts", "audio", "live", "embedding", "thinking", "exp", "r
 
 
 def rank_models(names: list[str]) -> list[str]:
-    """Garde les modèles Flash texte et les classe : stables avant préversions, Flash avant Flash-Lite, plus récent d'abord."""
+    """Garde les modèles Flash texte et les classe : stables avant préversions, Flash-Lite d'abord, plus récent d'abord.
+
+    Mesuré sur le banc d'évaluation : Flash-Lite répond en quelques secondes avec les mêmes réponses justes,
+    alors que les modèles Flash complets, plus demandés, mettent souvent plus d'une minute avec l'offre gratuite.
+    """
     import re
 
     def version(n: str) -> float:
@@ -87,7 +91,7 @@ def rank_models(names: list[str]) -> list[str]:
         return float(m.group(1)) if m else 0.0
 
     flash = [n for n in names if "flash" in n and n.startswith("gemini-") and not any(x in n for x in _EXCLUDED)]
-    return sorted(set(flash), key=lambda n: ("preview" in n, "lite" in n, "latest" in n, -version(n), len(n), n))
+    return sorted(set(flash), key=lambda n: ("preview" in n, "lite" not in n, "latest" in n, -version(n), len(n), n))
 
 
 class GeminiLLM:

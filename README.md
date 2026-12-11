@@ -68,7 +68,7 @@ Variables utiles :
 
 | Variable | Rôle |
 |---|---|
-| `GEMINI_MODELS` | modèles à essayer dans l'ordre (par défaut `gemini-flash-latest,gemini-flash-lite-latest`) |
+| `GEMINI_MODELS` | modèles à essayer dans l'ordre ; par défaut, les modèles Flash disponibles pour la clé, Flash-Lite en premier (le plus rapide sur l'offre gratuite) |
 | `CHAT_RATE_LIMIT` | questions par adresse IP et par tranche de 10 minutes (15 par défaut) |
 
 ## Tests et évaluation
