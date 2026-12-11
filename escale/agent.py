@@ -215,7 +215,9 @@ def _summary(name: str, result: dict) -> str:
     if name == "estimer_budget":
         return f"Total : {result['total_target']:,.0f} {result['currency']}".replace(",", " ")
     if name == "exigences_entree":
-        return f"{result.get('country')} : {result.get('status')}"
+        return result.get("detail", "")
+    if name == "liste_avant_depart":
+        return f"{len(result.get('items', []))} étapes"
     return ""
 
 
@@ -269,7 +271,17 @@ async def run(
                     continue
                 yield {"type": "step", "id": sid, "label": tools.step_label(call.name, args, profile), "status": "running"}
                 try:
-                    result = await asyncio.wait_for(tools.run_tool(call.name, args, profile, currency, reg), TOOL_TIMEOUT)
+                    result = await asyncio.wait_for(
+                        tools.run_tool(
+                            call.name,
+                            {k: v for k, v in args.items() if k != "question" or call.name != "estimer_budget"},
+                            profile,
+                            currency,
+                            reg,
+                            question,
+                        ),
+                        TOOL_TIMEOUT,
+                    )
                     widget = result.pop("_widget", None)
                     if widget:
                         yield {"type": "widget", **widget}

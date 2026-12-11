@@ -100,3 +100,17 @@ def test_transit_only_question_without_destination():
     assert tools.check_route(SN, reg, escales=["ADD"])["_widget"]["data"]["text"] == "PAS DE VISA DE TRANSIT"
     with pytest.raises(tools.ToolError):
         tools.check_route(SN, reg)
+
+
+def test_invented_daily_budget_is_ignored_but_stated_one_is_used():
+    q = "Prépare une semaine à Madagascar, petit budget."
+    b = asyncio.run(tools.estimate_budget(SN, tools.SourceRegistry(), "EUR", "MG", 7, budget_quotidien_eur=40, question=q))
+    assert "Sur place (7 jours × 23 €)" in [line["label"] for line in b["lines"]] and "notes" not in b
+    b = asyncio.run(
+        tools.estimate_budget(SN, tools.SourceRegistry(), "EUR", "MG", 7, budget_quotidien_eur=40, question=q + " Avec 40 € par jour.")
+    )
+    assert "Sur place (7 jours × 40 €)" in [line["label"] for line in b["lines"]]
+
+
+def test_checklist_drops_source_refs():
+    assert tools.make_checklist(["Demander l'e-visa [S3].", "Réserver [S1, S2]"])["items"] == ["Demander l'e-visa.", "Réserver"]

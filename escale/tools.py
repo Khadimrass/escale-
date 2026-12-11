@@ -6,6 +6,7 @@ propre à chaque question : le modèle cite ces identifiants, l'interface les re
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import date
@@ -306,7 +307,7 @@ async def search_flights(
             for c in t.checks:
                 if c.status in serious:
                     is_visa = "visa" in c.title.lower() or "zone de transit" in c.title.lower()
-                    (problems if is_visa else warnings).append(f"{t.airport_label} : {c.title}")
+                    (problems if is_visa else warnings).append(f"{t.airport_label} : {c.title} ({c.status_label.lower()})")
         offers.append(
             {
                 "price": it.price,
@@ -373,11 +374,15 @@ async def estimate_budget(
     devise_vol: str = "EUR",
     style: str = "petit_budget",
     budget_quotidien_eur: float | None = None,
+    question: str = "",
 ) -> dict:
     """Budget total (vol, visa, vie sur place, marge) dans la monnaie de l'utilisateur."""
     country = resolve_country(pays)
     if style not in ("petit_budget", "confort"):
         style = "petit_budget"
+    # Un budget quotidien ne compte que si l'utilisateur l'a donné : sinon, le repère sourcé du pays.
+    if budget_quotidien_eur and ds.budget_presets()["destinations"].get(country) and f"{budget_quotidien_eur:g}" not in question:
+        budget_quotidien_eur = None
     rates = await eur_rates()
     try:
         b = compute_budget(
@@ -394,6 +399,7 @@ async def estimate_budget(
         )
     except ValueError as e:
         raise ToolError(f"{e} Pour {ds.country_name(country)}, je n'ai pas de repère de budget sourcé.") from e
+    b.pop("notes", None)  # remarques sans source précise : le modèle ne doit pas les citer
     refs = reg.refs_for(b["sources"]) + [reg.ref("taux-bce")]
     b["sources"] = refs
     b["_widget"] = {
@@ -421,7 +427,7 @@ async def convert_currency(reg: SourceRegistry, montant: float, de: str, vers: s
 
 
 def make_checklist(etapes: list[str]) -> dict:
-    items = [e.strip() for e in etapes if e and e.strip()][:8]
+    items = [re.sub(r"\s*\[\s*S?\d+(?:\s*[,;]\s*S?\d+)*\s*\]", "", e).strip() for e in etapes if e and e.strip()][:8]
     return {"items": items, "_widget": {"kind": "checklist", "data": {"items": items}}}
 
 
@@ -534,7 +540,7 @@ def step_label(name: str, args: dict, profile: Profile) -> str:
     return name
 
 
-async def run_tool(name: str, args: dict, profile: Profile, currency: str, reg: SourceRegistry) -> dict:
+async def run_tool(name: str, args: dict, profile: Profile, currency: str, reg: SourceRegistry, question: str = "") -> dict:
     args = {k: v for k, v in (args or {}).items() if v not in (None, "")}
     if name == "verifier_trajet":
         return check_route(profile, reg, **args)
@@ -545,7 +551,7 @@ async def run_tool(name: str, args: dict, profile: Profile, currency: str, reg: 
     if name == "chercher_vols":
         return await search_flights(profile, reg, currency, **args)
     if name == "estimer_budget":
-        return await estimate_budget(profile, reg, currency, **args)
+        return await estimate_budget(profile, reg, currency, **args, question=question)
     if name == "convertir_devise":
         return await convert_currency(reg, **args)
     if name == "liste_avant_depart":
