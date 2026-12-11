@@ -128,10 +128,13 @@ class GeminiLLM:
                 raise LLMError("Aucun modèle Gemini Flash n'est disponible pour cette clé.")
         last_error: Exception | None = None
         for i, model in enumerate(self.models):
+            # Réflexion réduite : les outils font le travail de vérification, la latence compte dans une conversation.
+            thinking = types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW) if model.startswith("gemini-3") else None
             config = types.GenerateContentConfig(
                 system_instruction=system,
                 tools=self.config_tools,
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+                thinking_config=thinking,
             )
             yielded = False
             try:
