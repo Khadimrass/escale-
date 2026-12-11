@@ -73,6 +73,22 @@ def declarations() -> list[types.FunctionDeclaration]:
     ]
 
 
+_DISCOVERED: list[str] | None = None
+_EXCLUDED = ("image", "tts", "audio", "live", "embedding", "thinking", "exp", "robotics", "computer", "learnlm", "8b")
+
+
+def rank_models(names: list[str]) -> list[str]:
+    """Garde les modèles Flash texte et les classe : stables avant préversions, Flash avant Flash-Lite, plus récent d'abord."""
+    import re
+
+    def version(n: str) -> float:
+        m = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return float(m.group(1)) if m else 0.0
+
+    flash = [n for n in names if "flash" in n and n.startswith("gemini-") and not any(x in n for x in _EXCLUDED)]
+    return sorted(set(flash), key=lambda n: ("preview" in n, "lite" in n, "latest" in n, -version(n), len(n), n))
+
+
 class GeminiLLM:
     """Client Gemini ; bascule sur un modèle plus léger si le premier est saturé ou indisponible."""
 
@@ -84,13 +100,32 @@ class GeminiLLM:
             raise LLMError("La clé Gemini n'est pas configurée sur le serveur (GEMINI_API_KEY).")
         self.client = genai.Client(api_key=key)
         env_models = [m.strip() for m in os.environ.get("GEMINI_MODELS", "").split(",") if m.strip()]
-        self.models = models or env_models or ["gemini-flash-latest", "gemini-flash-lite-latest"]
+        self.models = models or env_models or []
         self.config_tools = [types.Tool(function_declarations=declarations())]
         self.used_models: set[str] = set()
+
+    async def _discover(self) -> list[str]:
+        """Les modèles Flash disponibles pour cette clé, le plus adapté d'abord (liste gardée en mémoire)."""
+        global _DISCOVERED
+        if _DISCOVERED is None:
+            names = []
+            async for m in await self.client.aio.models.list():
+                actions = m.supported_actions or []
+                if "generateContent" in actions and m.name:
+                    names.append(m.name.removeprefix("models/"))
+            _DISCOVERED = rank_models(names)
+        return _DISCOVERED
 
     async def stream(self, contents, system):
         from google.genai import errors
 
+        if not self.models:
+            try:
+                self.models = (await self._discover())[:2]
+            except errors.APIError as e:
+                raise LLMError(f"Impossible de lister les modèles Gemini ({e.code}).") from e
+            if not self.models:
+                raise LLMError("Aucun modèle Gemini Flash n'est disponible pour cette clé.")
         last_error: Exception | None = None
         for i, model in enumerate(self.models):
             config = types.GenerateContentConfig(

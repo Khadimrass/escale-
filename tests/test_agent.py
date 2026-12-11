@@ -62,3 +62,18 @@ def test_missing_key_gives_clear_error(monkeypatch):
 def test_system_prompt_contains_profile():
     s = agent.system_prompt(SN, "TRY", "IST")
     assert "Sénégal (SN)" in s and "Turquie" in s and "Istanbul (IST)" in s
+
+
+def test_rank_models_prefers_stable_flash():
+    names = [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3.1-flash-preview",
+        "gemini-3.0-flash",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-pro",
+        "gemini-embedding-001",
+        "gemini-flash-latest",
+    ]
+    assert agent.rank_models(names)[:3] == ["gemini-3.0-flash", "gemini-2.5-flash", "gemini-flash-latest"]
+    assert "gemini-2.5-flash-image" not in agent.rank_models(names)

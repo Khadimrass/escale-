@@ -73,7 +73,8 @@ def ratio(items: list[dict], key: str) -> dict:
 
 async def main(only: set[str] | None, pause: float) -> int:
     try:
-        agent.GeminiLLM()
+        llm = agent.GeminiLLM()
+        print("Modèles Flash disponibles :", ", ".join(llm.models or await llm._discover()) or "aucun", flush=True)
     except agent.LLMError as e:
         print(e)
         return 2
