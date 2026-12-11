@@ -1,0 +1,21 @@
+{
+  "observed_on": "2026-12-09",
+  "source": "Relevé manuel sur Google Flights (aller-retour, 1 adulte, classe économique)",
+  "routes": {
+    "IST-TNR": {
+      "search": "Départ mi-avril 2027, retour une semaine plus tard",
+      "currency": "TRY",
+      "offers": [
+        {"price": 39193, "dep": "2027-04-12T10:30", "arr": "2027-04-13T02:25", "via": ["ATH", "ADD"], "layovers": [null, null], "carriers": ["A3", "ET", "ET"]},
+        {"price": 43963, "dep": "2027-04-12T07:25", "arr": "2027-04-13T02:25", "via": ["ATH", "ADD"], "layovers": [null, null], "carriers": ["TK", "ET", "ET"]},
+        {"price": 45158, "dep": "2027-04-12T15:55", "arr": "2027-04-13T13:50", "via": ["GVA", "ADD"], "layovers": [null, null], "carriers": ["TK", "ET", "ET"]},
+        {"price": 48730, "dep": "2027-04-13T08:00", "arr": "2027-04-14T13:50", "via": ["ADD"], "layovers": [1180], "carriers": ["ET", "ET"]},
+        {"price": 49510, "dep": "2027-04-13T23:30", "arr": "2027-04-14T16:50", "via": ["DXB", "SEZ"], "layovers": [null, null], "carriers": ["EK", "EK", "EK"]},
+        {"price": 49802, "dep": "2027-04-12T23:55", "arr": "2027-04-13T13:50", "via": ["ADD"], "layovers": [225], "carriers": ["ET", "ET"]},
+        {"price": 54800, "dep": "2027-04-13T01:55", "arr": "2027-04-13T14:45", "via": ["MRU"], "layovers": [80], "carriers": ["TK", "TK"]},
+        {"price": 57296, "dep": "2027-04-12T05:50", "arr": "2027-04-13T02:15", "via": ["AMS", "NBO"], "layovers": [null, null], "carriers": ["KL", "KQ", "KQ"]},
+        {"price": 70209, "dep": "2027-04-13T06:30", "arr": "2027-04-13T22:15", "via": ["CDG"], "layovers": [70], "carriers": ["AF", "AF"]}
+      ]
+    }
+  }
+}

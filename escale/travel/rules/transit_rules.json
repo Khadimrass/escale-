@@ -1,0 +1,317 @@
+{
+ "as_of": "2026-12-11",
+ "disclaimer": "Règles compilées à partir de sources officielles à la date indiquée. Les exigences changent : vérifier auprès de la compagnie aérienne (Timatic) ou de l'ambassade avant d'acheter.",
+ "schengen": {
+  "members": [
+   "AT",
+   "BE",
+   "BG",
+   "CH",
+   "CZ",
+   "DE",
+   "DK",
+   "EE",
+   "ES",
+   "FI",
+   "FR",
+   "GR",
+   "HR",
+   "HU",
+   "IS",
+   "IT",
+   "LI",
+   "LT",
+   "LU",
+   "LV",
+   "MT",
+   "NL",
+   "NO",
+   "PL",
+   "PT",
+   "RO",
+   "SE",
+   "SI",
+   "SK"
+  ],
+  "common_atv": {
+   "list": [
+    "AF",
+    "BD",
+    "CD",
+    "ER",
+    "ET",
+    "GH",
+    "IQ",
+    "IR",
+    "LK",
+    "NG",
+    "PK",
+    "SO"
+   ],
+   "source": "https://ec.europa.eu/home-affairs/system/files/2021-08/annex_7a_atv_common_list_en.pdf",
+   "label": "Liste commune UE (annexe IV du Code des visas)"
+  },
+  "exempting_documents": [
+   "schengen_visa",
+   "schengen_residence",
+   "eu_residence",
+   "us_visa",
+   "us_residence",
+   "ca_visa",
+   "ca_residence",
+   "jp_visa",
+   "jp_residence",
+   "eu_family"
+  ],
+  "exempting_note": "Dispense de VTA (art. 3.5 du Code des visas) : visa valide d'un État UE/EEE, du Canada, des États-Unis ou du Japon, ou titre de séjour de ces pays ; membres de famille d'un citoyen UE/EEE/suisse.",
+  "national_atv": {
+   "FR": {
+    "list": [
+     "AO",
+     "BO",
+     "CM",
+     "CF",
+     "CG",
+     "CI",
+     "CU",
+     "DO",
+     "GN",
+     "HT",
+     "ML",
+     "MR",
+     "NP",
+     "UZ",
+     "PH",
+     "RU",
+     "SN",
+     "SL",
+     "SD",
+     "SS",
+     "SY",
+     "TD",
+     "TG",
+     "TR"
+    ],
+    "complete": true,
+    "confidence": "official",
+    "source": "https://france-visas.gouv.fr/visa-de-transit-aeroportuaire",
+    "notes": {
+     "PH": "Sauf marins munis d'un livret de marin conforme.",
+     "RU": "Uniquement en provenance d'Arménie, Azerbaïdjan, Géorgie, Ukraine, Biélorussie, Moldavie, Turquie ou Égypte."
+    },
+    "conditional_origin": {
+     "RU": [
+      "AM",
+      "AZ",
+      "GE",
+      "UA",
+      "BY",
+      "MD",
+      "TR",
+      "EG"
+     ]
+    },
+    "extra_exempting_documents": [
+     "uk_residence"
+    ]
+   },
+   "DE": {
+    "list": [
+     "CU",
+     "JO",
+     "LB",
+     "ML",
+     "SD",
+     "SS",
+     "SY",
+     "TR"
+    ],
+    "complete": true,
+    "confidence": "official",
+    "source": "https://www.auswaertiges-amt.de/de/service/fragenkatalog-node/33-airporttransitvisum-606472",
+    "notes": {
+     "JO": "Dispense possible avec un visa valide pour l'Australie, Israël ou la Nouvelle-Zélande et une correspondance dans les 12 h.",
+     "TR": "Certaines exceptions s'appliquent (voir le site de l'Auswärtiges Amt)."
+    }
+   },
+   "NL": {
+    "list": [
+     "CF",
+     "CU",
+     "GN",
+     "GW",
+     "MR",
+     "NP",
+     "SD",
+     "SL",
+     "SN",
+     "SS",
+     "SY",
+     "TD"
+    ],
+    "complete": false,
+    "confidence": "official",
+    "source": "https://netherlandsworldwide.nl/visa-the-netherlands/visa-required-transit-car-chad-mauritania-senegal",
+    "extra_exempting_documents": [
+     "uk_residence"
+    ]
+   },
+   "ES": {
+    "list": [
+     "BF",
+     "CF",
+     "CG",
+     "CI",
+     "CM",
+     "CU",
+     "DJ",
+     "GM",
+     "GN",
+     "GW",
+     "HT",
+     "IN",
+     "KE",
+     "LR",
+     "ML",
+     "MR",
+     "PS",
+     "SD",
+     "SL",
+     "SN",
+     "SY",
+     "TD",
+     "TG",
+     "TJ",
+     "TR",
+     "UZ",
+     "YE"
+    ],
+    "complete": true,
+    "confidence": "official",
+    "source": "https://exteriores.gob.es/Embajadas/nuevadelhi/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
+    "uncertain": [
+     "BF",
+     "CF",
+     "HT",
+     "KE",
+     "MR",
+     "PS",
+     "SD",
+     "SN",
+     "TD",
+     "TJ",
+     "TR",
+     "UZ"
+    ],
+    "uncertain_note": "Ce pays figure sur la liste nationale publiée par l'ambassade d'Espagne à New Delhi, mais pas sur la liste plus ancienne d'autres ambassades d'Espagne : confirme auprès du consulat d'Espagne avant d'acheter."
+   },
+   "BE": {
+    "list": [
+     "BI",
+     "GN",
+     "GW",
+     "NP",
+     "SD",
+     "SS",
+     "SY",
+     "TJ",
+     "TR",
+     "UZ",
+     "YE"
+    ],
+    "complete": false,
+    "confidence": "official",
+    "source": "https://dofi.ibz.be/fr/themes/entry/border-control/visa/visa-type-visa-de-transit-aeroportuaire",
+    "notes": {
+     "BI": "À partir du 01/08/2026.",
+     "YE": "Passeports ordinaires uniquement."
+    }
+   },
+   "LU": {
+    "list": [
+     "GN",
+     "GW",
+     "NP",
+     "SD",
+     "SS",
+     "SY"
+    ],
+    "complete": false,
+    "confidence": "official",
+    "source": "https://www.vfsglobal.com/one-pager/netherlands/uae/english/pdf/Lijst-visumplichtige-nationaliteite-luchthaventransitvisum.pdf"
+   },
+   "GR": {
+    "list": [
+     "CG",
+     "CM",
+     "SD",
+     "SY"
+    ],
+    "complete": false,
+    "confidence": "secondary",
+    "source": "https://visaguide.world/europe/greece-visa/who-needs-greece-visa"
+   }
+  },
+  "airside_transit_airports": {
+   "DE": {
+    "airports": [
+     "BER",
+     "DUS",
+     "FRA",
+     "HAM",
+     "MUC"
+    ],
+    "notes": {
+     "DUS": "Transit uniquement entre 6 h et 21 h, et si la compagnie l'a organisé.",
+     "HAM": "Transit uniquement entre 4 h 30 et 23 h 30."
+    },
+    "source": "https://www.auswaertiges-amt.de/de/service/fragenkatalog-node/33-airporttransitvisum-606472"
+   }
+  }
+ },
+ "fr_overseas": {
+  "territories": [
+   "BL",
+   "GF",
+   "GP",
+   "MF",
+   "MQ",
+   "NC",
+   "PF",
+   "PM",
+   "RE",
+   "WF",
+   "YT"
+  ],
+  "note": "Les règles de VTA de la France s'appliquent aussi aux aéroports d'outre-mer ; pour sortir de l'aéroport, il faut un visa valable pour ce territoire.",
+  "source": "https://france-visas.gouv.fr/visa-de-transit-aeroportuaire"
+ },
+ "uk": {
+  "country": "GB",
+  "exempting_documents": [
+   "us_visa",
+   "us_residence",
+   "ca_visa",
+   "ca_residence",
+   "au_visa",
+   "nz_visa",
+   "eu_residence",
+   "schengen_residence"
+  ],
+  "note": "Les « visa nationals » ont en général besoin d'un visa de transit côté piste (DATV), sauf s'ils détiennent un visa/titre valide des États-Unis, du Canada, de l'Australie, de la Nouvelle-Zélande ou un titre de séjour EEE/Suisse. Pas de transit côté piste vers l'Irlande.",
+  "source": "https://www.gov.uk/government/publications/uk-visa-requirements-list-for-carriers/uk-visa-requirements-for-international-carriers"
+ },
+ "no_airside_transit": {
+  "US": "Pas de zone de transit internationale : tous les passagers passent l'immigration (visa ou ESTA nécessaire).",
+  "CA": "Le transit passe en général par l'immigration : visa de résident temporaire ou AVE (eTA) selon la nationalité."
+ },
+ "check_transit": {
+  "AU": "Le transit sans visa n'est possible que sous conditions (délai, nationalité) : vérifier auprès du Department of Home Affairs.",
+  "NZ": "Le transit exige souvent un visa de transit ou une NZeTA selon la nationalité : vérifier auprès d'Immigration New Zealand."
+ },
+ "layover": {
+  "long_hours": 6,
+  "very_long_hours": 12,
+  "max_airside_hours": 24
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "built_on": "2026-12-09",
+  "sources": {
+    "passport.csv": "https://raw.githubusercontent.com/ilyankou/passport-index-dataset/master/passport-index-tidy-iso2.csv",
+    "airports.json": "https://raw.githubusercontent.com/mwgg/Airports/master/airports.json",
+    "airlines.dat": "https://raw.githubusercontent.com/jpatokal/openflights/master/data/airlines.dat",
+    "countries_fr.json": "https://raw.githubusercontent.com/stefangabos/world_countries/master/data/countries/fr/countries.json"
+  }
+}

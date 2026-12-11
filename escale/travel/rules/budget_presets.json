@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-12-09",
+  "currency": "EUR",
+  "note": "Fourchettes indicatives par personne et par jour (hébergement, repas, transports locaux), hors vol. Ajouter un pays = ajouter une entrée avec sa source.",
+  "destinations": {
+    "MG": {
+      "daily": {"petit_budget": 23, "confort": 41},
+      "visa": [
+        {"label": "e-Visa tourisme jusqu'à 15 jours", "amount": 30},
+        {"label": "e-Visa tourisme 16 à 30 jours", "amount": 35}
+      ],
+      "health_note": "Paludisme présent dans tout le pays : prévoir un traitement préventif (avis médical).",
+      "sources": [
+        "https://www.lemagvoyage.fr/madagascar/mois-moins-cher-partir-madagascar/",
+        "https://visasnews.com/madagascar-triple-le-prix-de-son-visa-electronique-de-15-jours/"
+      ]
+    }
+  }
+}
