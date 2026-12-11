@@ -86,6 +86,7 @@ def health():
         "assistant": bool(os.environ.get("GEMINI_API_KEY")),
         "live_flights": get_provider().live_prices,
         "rules_as_of": ds.transit_rules()["as_of"],
+        "version": os.environ.get("RENDER_GIT_COMMIT", "")[:7] or None,
     }
 
 

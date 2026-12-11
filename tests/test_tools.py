@@ -89,3 +89,14 @@ def test_budget_without_preset_needs_daily_amount():
         asyncio.run(tools.estimate_budget(SN, tools.SourceRegistry(), "TRY", "JP", 5))
     b = asyncio.run(tools.estimate_budget(SN, tools.SourceRegistry(), "EUR", "JP", 5, budget_quotidien_eur=60))
     assert b["total_eur"] > 300
+
+
+def test_transit_only_question_without_destination():
+    reg = tools.SourceRegistry()
+    r = tools.check_route(SN, reg, escales=["Paris"])
+    assert r["route"] == "IST → CDG → IST"
+    assert r["transits"][0]["status"] == "required" and r["destination"] is None
+    assert reg.items[r["transits"][0]["checks"][0]["sources"][0]]["id"] == "fr-vta"
+    assert tools.check_route(SN, reg, escales=["ADD"])["_widget"]["data"]["text"] == "PAS DE VISA DE TRANSIT"
+    with pytest.raises(tools.ToolError):
+        tools.check_route(SN, reg)

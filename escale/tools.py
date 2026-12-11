@@ -155,15 +155,19 @@ def home_airport(profile: Profile, preferred: str | None = None) -> str:
 def check_route(
     profile: Profile,
     reg: SourceRegistry,
-    destination: str,
+    destination: str | None = None,
     escales: list[str] | None = None,
     origine: str | None = None,
     home: str | None = None,
 ) -> dict:
     """Visas nécessaires pour chaque escale et pour la destination, selon le passeport."""
     stops = [resolve_airport(e) for e in (escales or [])]
-    dest = resolve_airport(destination)
     origin = resolve_airport(origine) if origine else home_airport(profile, home)
+    if not destination and not stops:
+        raise ToolError("Donne au moins une escale ou une destination.")
+    # Sans destination finale, on vérifie l'escale seule : aller-retour depuis l'aéroport de départ, hors espace Schengen.
+    only_transit = not destination
+    dest = origin if only_transit else resolve_airport(destination)
     points = [origin, *stops, dest]
     segments = [Segment(origin=a, destination=b) for a, b in zip(points, points[1:], strict=False)]
     analysis = engine.analyze(profile, Itinerary(journeys=[Journey(segments=segments)]))
@@ -186,6 +190,9 @@ def check_route(
         "passport": ds.country_name(profile.passport),
         "residence": ds.country_name(profile.residence) if profile.residence else None,
         "route": " → ".join(points),
+        "note": "Destination finale non précisée : seule l'escale est vérifiée, pour un vol qui repart hors de l'espace Schengen."
+        if only_transit
+        else None,
         "verdict": analysis.verdict,
         "status": analysis.status.value,
         "transits": transits,
@@ -195,12 +202,14 @@ def check_route(
             "detail": dest_check.detail,
             "sources": reg.refs_for(dest_check.sources),
         }
-        if dest_check
+        if dest_check and not only_transit
         else None,
         "rules_as_of": analysis.rules_as_of,
     }
     # Tampon affiché dans l'interface : l'escale la plus contraignante, sinon la destination.
     worst = max(analysis.journeys[0].transits, key=lambda t: list(Status).index(t.status), default=None)
+    if only_transit and worst:
+        result["verdict"] = f"Escale : {worst.checks[0].title}" if worst.checks else result["verdict"]
     if worst and list(Status).index(worst.status) >= list(Status).index(Status.check):
         stamp_status = worst.status
         head = {Status.check: "VISA DE TRANSIT À VÉRIFIER", Status.likely: "VISA DE TRANSIT PROBABLE"}.get(
@@ -425,7 +434,10 @@ DECLARATIONS: list[dict] = [
         "parameters": {
             "type": "object",
             "properties": {
-                "destination": {"type": "string", "description": "Aéroport de destination : code IATA (TNR) ou ville."},
+                "destination": {
+                    "type": "string",
+                    "description": "Destination finale : code IATA (TNR) ou ville. Laisse vide si l'utilisateur ne la donne pas ; ne mets jamais l'escale comme destination.",
+                },
                 "escales": {
                     "type": "array",
                     "items": {"type": "string"},
@@ -433,7 +445,6 @@ DECLARATIONS: list[dict] = [
                 },
                 "origine": {"type": "string", "description": "Aéroport de départ. Par défaut : le pays de résidence de l'utilisateur."},
             },
-            "required": ["destination"],
         },
     },
     {
@@ -506,7 +517,8 @@ DECLARATIONS: list[dict] = [
 def step_label(name: str, args: dict, profile: Profile) -> str:
     if name == "verifier_trajet":
         via = ", ".join(args.get("escales") or []) or "vol direct"
-        return f"Règles de transit (passeport {ds.country_name(profile.passport)}) : {via} → {args.get('destination')}"
+        dest = args.get("destination")
+        return f"Règles de transit (passeport {ds.country_name(profile.passport)}) : {via}" + (f" → {dest}" if dest else "")
     if name == "exigences_entree":
         return f"Conditions d'entrée : {args.get('pays')}"
     if name == "chercher_documents":
