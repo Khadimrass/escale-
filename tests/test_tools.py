@@ -114,3 +114,11 @@ def test_invented_daily_budget_is_ignored_but_stated_one_is_used():
 
 def test_checklist_drops_source_refs():
     assert tools.make_checklist(["Demander l'e-visa [S3].", "Réserver [S1, S2]"])["items"] == ["Demander l'e-visa.", "Réserver"]
+
+
+def test_one_way_flight_is_labelled_as_such_in_budget():
+    reg = tools.SourceRegistry()
+    r = asyncio.run(tools.search_flights(SN, reg, "TRY", "IST", "TNR", "2027-04-12"))
+    price = r["cheapest"]["price"]
+    b = asyncio.run(tools.estimate_budget(SN, reg, "TRY", "MG", 7, prix_vol=price, devise_vol="TRY"))
+    assert b["lines"][0]["label"] == "Vol aller simple"

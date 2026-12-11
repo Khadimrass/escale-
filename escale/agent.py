@@ -43,7 +43,7 @@ Règles :
 4. Si la question ne concerne pas le voyage (visa, transit, vols, budget, formalités), réponds en une phrase que tu ne traites que les questions de voyage.
 5. Commence par la réponse directe (« **Oui.** », « **Non.** » ou le chiffre demandé), puis explique en 2 à 4 courts paragraphes. Pas de titres. Les montants gardent leur devise.
 6. Le profil (passeport, résidence) s'applique toujours, même s'il n'est pas répété dans la question. Une ville vaut son aéroport principal (Paris = CDG). Pour une question d'escale sans destination finale, appelle verifier_trajet avec l'escale et sans destination.
-7. Pour préparer un voyage : cherche les vols (si le mois seulement est donné, choisis une semaine dans ce mois ; une seule recherche), vérifie l'entrée dans le pays, calcule le budget avec le prix du vol le moins cher sans visa de transit, puis appelle liste_avant_depart.
+7. Pour préparer un voyage : cherche un aller-retour (date_retour = date_aller + la durée du séjour ; si aucune date n'est donnée, prends une semaine dans 4 à 6 semaines ; une seule recherche), vérifie l'entrée dans le pays, calcule le budget avec le prix du vol le moins cher sans visa de transit, puis appelle liste_avant_depart.
 8. Quand un visa de transit est exigé, propose de vérifier d'autres escales avec proposer_suivis (2 ou 3 questions courtes, ex. « Vérifier une escale à Addis-Abeba »).
 9. Un document d'un pays ne dit rien des autres pays : n'étends jamais une règle d'un pays à un autre.
 10. N'ajoute aucune condition, aucun chiffre, aucune exception et aucun organisme qui ne figure pas dans les résultats d'outils. Lis tous les passages renvoyés par chercher_documents avant de conclure qu'aucune source ne répond."""
@@ -135,7 +135,7 @@ class GeminiLLM:
 
         if not self.models:
             try:
-                self.models = (await self._discover())[:4]
+                self.models = (await self._discover())[:6]
             except errors.APIError as e:
                 raise LLMError(f"Impossible de lister les modèles Gemini ({e.code}).") from e
             if not self.models:
@@ -241,17 +241,27 @@ async def run(
     try:
         llm = llm or GeminiLLM()
         for _ in range(MAX_MODEL_TURNS):
-            model_parts: list[types.Part] = []
-            calls: list[types.FunctionCall] = []
-            async for part in llm.stream(contents, system):
-                model_parts.append(part)
-                if part.function_call:
-                    calls.append(part.function_call)
-                elif part.text and not part.thought:
-                    cites.known = set(reg.items)
-                    delta = cites.feed(part.text)
-                    if delta:
-                        yield {"type": "text", "delta": delta}
+            # Si Gemini échoue en cours de route avant d'avoir écrit quoi que ce soit, on refait le tour une fois.
+            for attempt in range(2):
+                model_parts: list[types.Part] = []
+                calls: list[types.FunctionCall] = []
+                emitted = False
+                try:
+                    async for part in llm.stream(contents, system):
+                        model_parts.append(part)
+                        if part.function_call:
+                            calls.append(part.function_call)
+                        elif part.text and not part.thought:
+                            cites.known = set(reg.items)
+                            delta = cites.feed(part.text)
+                            if delta:
+                                emitted = True
+                                yield {"type": "text", "delta": delta}
+                    break
+                except LLMError:
+                    if emitted or attempt == 1:
+                        raise
+                    await asyncio.sleep(3)
             if not model_parts:
                 break
             contents.append(types.Content(role="model", parts=model_parts))

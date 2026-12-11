@@ -77,3 +77,25 @@ def test_rank_models_prefers_stable_flash():
     ]
     assert agent.rank_models(names)[:3] == ["gemini-2.5-flash-lite", "gemini-3.0-flash", "gemini-2.5-flash"]
     assert "gemini-2.5-flash-image" not in agent.rank_models(names)
+
+
+class FlakyLLM:
+    """Échoue au premier appel, puis répond."""
+
+    def __init__(self):
+        self.calls = 0
+
+    async def stream(self, contents, system):
+        self.calls += 1
+        if self.calls == 1:
+            raise agent.LLMError("503")
+        yield text("Réponse après nouvel essai.")
+
+
+def test_turn_is_retried_once_when_gemini_fails_before_writing(monkeypatch):
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr(agent.asyncio, "sleep", no_sleep)
+    events = run(FlakyLLM())
+    assert events[-1]["type"] == "final" and events[-1]["text"] == "Réponse après nouvel essai."

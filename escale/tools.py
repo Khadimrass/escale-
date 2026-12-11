@@ -38,6 +38,7 @@ class ToolError(Exception):
 @dataclass
 class SourceRegistry:
     refs: dict[str, str] = field(default_factory=dict)  # clé de source -> S1
+    flight_prices: dict[float, bool] = field(default_factory=dict)  # prix trouvés -> aller-retour ?
     items: dict[str, dict] = field(default_factory=dict)  # S1 -> métadonnées
 
     def ref(self, key: str) -> str:
@@ -323,6 +324,8 @@ async def search_flights(
             }
         )
     ok = [o for o in offers if o["transit_ok"]]
+    for o in offers:
+        reg.flight_prices[o["price"]] = bool(date_retour)
     flights_ref = reg.ref("google-flights")
     observed = None
     if provider.name == "demo":
@@ -399,6 +402,10 @@ async def estimate_budget(
         )
     except ValueError as e:
         raise ToolError(f"{e} Pour {ds.country_name(country)}, je n'ai pas de repère de budget sourcé.") from e
+    if reg.flight_prices.get(prix_vol) is False:
+        for line in b["lines"]:
+            if line["label"] == "Vol aller-retour":
+                line["label"] = "Vol aller simple"
     b.pop("notes", None)  # remarques sans source précise : le modèle ne doit pas les citer
     refs = reg.refs_for(b["sources"]) + [reg.ref("taux-bce")]
     b["sources"] = refs
