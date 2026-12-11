@@ -4,6 +4,16 @@ Escale répond aux questions de voyage d'un passeport « difficile » : faut-il 
 
 Le projet est né d'un cas réel : un passeport sénégalais, un titre de séjour turc, et un voyage Istanbul → Antananarivo. L'escale à Paris ou à Amsterdam exige un visa de transit. L'escale à Addis-Abeba n'en exige pas.
 
+**En ligne : https://escale-yyz2.onrender.com** (offre gratuite de Render : le premier chargement peut prendre une minute.)
+
+![Une semaine à Madagascar : vol sans visa de transit, budget et liste avant le départ](docs/plan.png)
+
+Les captures montrent de vraies réponses du site en ligne (Gemini 3.5 Flash-Lite, prix Google Flights du 11 décembre 2026).
+
+| Escale à Paris | Sources et évaluation | Sur téléphone |
+|---|---|---|
+| ![Visa de transit exigé à Paris pour un passeport sénégalais](docs/conversation.png) | ![Documents officiels, leur état et les scores de l'évaluation](docs/sources.png) | ![Version mobile](docs/mobile.png) |
+
 ## Ce que fait l'assistant
 
 - **Agent Gemini avec appels d'outils.** Le modèle ne répond pas de mémoire. Il appelle des outils, lit leurs résultats et cite les références qu'ils renvoient.
