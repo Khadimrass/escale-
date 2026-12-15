@@ -1,52 +1,54 @@
 {
- "checked_on": "2026-12-11",
+ "checked_on": "2026-12-15",
  "documents": {
   "eu-code-visas": {
    "status": "ok",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "eu-liste-commune": {
    "status": "unreachable",
    "detail": "HTTPStatusError",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "fr-vta": {
    "status": "unreachable",
    "detail": "HTTPStatusError",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "nl-vta": {
    "status": "unreachable",
    "detail": "HTTPStatusError",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "de-vta": {
    "status": "ok",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "es-vta": {
    "status": "ok",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "es-vta-berne": {
    "status": "ok",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "be-vta": {
    "status": "ok",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "uk-datv": {
    "status": "ok",
-   "checked_on": "2026-12-11"
+   "checked_on": "2026-12-15"
   },
   "mg-evisa": {
-   "status": "ok",
-   "checked_on": "2026-12-11"
+   "status": "unreachable",
+   "detail": "ConnectError",
+   "checked_on": "2026-12-15"
   },
   "et-addis": {
-   "status": "ok",
-   "checked_on": "2026-12-11"
+   "status": "unreachable",
+   "detail": "HTTPStatusError",
+   "checked_on": "2026-12-15"
   }
  }
 }
