@@ -36,7 +36,7 @@ export function ConversationPage() {
       <div className="mx-auto box-border flex w-full max-w-[820px] flex-1 flex-col gap-6 px-4 py-8 sm:px-8">
         {conv.messages.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} className="max-w-[560px] self-end rounded-[18px_18px_4px_18px] bg-mint px-4 py-4 text-base leading-normal whitespace-pre-wrap text-black">
+            <div key={i} data-question className="max-w-[560px] self-end rounded-[18px_18px_4px_18px] bg-mint px-4 py-4 text-base leading-normal whitespace-pre-wrap text-black">
               {m.text}
             </div>
           ) : (

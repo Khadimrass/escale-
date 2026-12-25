@@ -55,7 +55,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const stop = useCallback((id: string) => controllers.current.get(id)?.abort(), []);
-  const remove = useCallback((id: string) => dispatch({ type: "remove", id }), []);
+  const remove = useCallback((id: string) => {
+    const index = stateRef.current.conversations.findIndex((c) => c.id === id);
+    const conversation = stateRef.current.conversations[index];
+    controllers.current.get(id)?.abort();
+    dispatch({ type: "remove", id });
+    return () => {
+      if (conversation) dispatch({ type: "putBack", conversation, index });
+    };
+  }, []);
 
   const value = useMemo(() => ({ conversations: state.conversations, profile, setProfile, ask, stop, remove }), [state, profile, setProfile, ask, stop, remove]);
   return <StoreContext value={value}>{children}</StoreContext>;

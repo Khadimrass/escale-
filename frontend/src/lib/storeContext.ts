@@ -7,7 +7,8 @@ export type Store = {
   setProfile: (p: Profile) => void;
   ask: (id: string, question: string) => Promise<void>;
   stop: (id: string) => void;
-  remove: (id: string) => void;
+  /** Supprime une conversation et renvoie de quoi annuler. */
+  remove: (id: string) => () => void;
 };
 
 export const StoreContext = createContext<Store | null>(null);

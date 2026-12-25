@@ -42,6 +42,16 @@ export function Icon({ name, size = 20, stroke = 1.8, className }: { name: IconN
   );
 }
 
+/** Deux icônes superposées : l'une se fond dans l'autre quand `on` change. */
+export function SwapIcon({ from, to, on, size }: { from: IconName; to: IconName; on: boolean; size?: number }) {
+  return (
+    <span className={`swap ${on ? "is-on" : ""}`}>
+      <Icon name={from} size={size} />
+      <Icon name={to} size={size} />
+    </span>
+  );
+}
+
 export function Spinner({ size = 16 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" style={{ animation: "spin 0.9s linear infinite" }}>

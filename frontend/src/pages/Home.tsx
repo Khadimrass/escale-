@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Guilloche } from "../components/Brand";
 import { Composer } from "../components/Composer";
+import { morph } from "../lib/morph";
 import { newId, useStore } from "../lib/storeContext";
 import { useIso3 } from "../lib/useOptions";
 
@@ -16,10 +17,17 @@ export function Home() {
   const navigate = useNavigate();
   const iso3 = useIso3();
 
-  const start = (q: string) => {
+  // La suggestion touchée devient la question de la conversation.
+  const start = (q: string, from: HTMLElement | null = document.querySelector("form textarea")) => {
     const id = newId();
-    void ask(id, q);
-    navigate(`/c/${id}`);
+    morph(
+      from,
+      () => {
+        void ask(id, q);
+        navigate(`/c/${id}`);
+      },
+      "[data-question]",
+    );
   };
 
   return (
@@ -31,7 +39,7 @@ export function Home() {
             <p className="m-0 font-display text-base text-petrol">
               P&lt;{iso3(profile.passport)} · RÉSIDENT {iso3(profile.residence)} · ESCALE
             </p>
-            <h1 className="mt-3 mb-0 font-display text-[40px] leading-[1.02] font-extrabold tracking-[-0.02em] sm:text-[52px]">Où veux-tu aller&nbsp;?</h1>
+            <h1 className="masked mt-3 mb-0 font-display text-[40px] leading-[1.02] font-extrabold tracking-[-0.02em] sm:text-[52px]">Où veux-tu aller&nbsp;?</h1>
             <p className="mt-4 mb-0 max-w-[560px] text-[17px] leading-[1.55] text-soft">
               Je vérifie les visas et les escales pour ton passeport, je cherche les vols et je calcule le budget. Chaque réponse cite ses sources officielles.
             </p>
@@ -42,7 +50,7 @@ export function Home() {
             <button
               key={s.q}
               type="button"
-              onClick={() => start(s.q)}
+              onClick={(e) => start(s.q, e.currentTarget)}
               className="flex flex-col gap-2 rounded-2xl border border-line bg-mint px-4 py-4 text-left text-black hover:bg-mint-lt"
             >
               <span className="text-[12.5px] font-semibold text-petrol">{s.tag}</span>
@@ -52,7 +60,7 @@ export function Home() {
         </div>
       </div>
       <div className="px-4 pb-6 sm:px-8">
-        <Composer onSend={start} autoFocus />
+        <Composer onSend={(q) => start(q)} autoFocus />
       </div>
     </>
   );

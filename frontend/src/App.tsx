@@ -3,8 +3,10 @@ import { Link, Route, Routes } from "react-router-dom";
 import { Logo } from "./components/Brand";
 import { Icon } from "./components/Icon";
 import { ProfileDialog } from "./components/ProfileDialog";
+import { ScrollToTop } from "./components/ScrollToTop";
 import { Sidebar } from "./components/Sidebar";
 import { useStore } from "./lib/storeContext";
+import { useToast } from "./lib/toastContext";
 import { ConversationPage } from "./pages/Conversation";
 import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
@@ -13,6 +15,7 @@ const SourcesPage = lazy(() => import("./pages/Sources"));
 
 export default function App() {
   const { profile, setProfile } = useStore();
+  const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [drawer, setDrawer] = useState(false);
 
@@ -25,6 +28,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh bg-mint-lt text-ink">
+      <ScrollToTop />
       <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">
         Aller au contenu
       </a>
@@ -34,8 +38,8 @@ export default function App() {
 
       {drawer && (
         <div className="no-print fixed inset-0 z-40 lg:hidden">
-          <button type="button" aria-label="Fermer le menu" className="absolute inset-0 bg-[rgba(22,35,43,0.55)]" onClick={() => setDrawer(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[min(300px,85vw)] bg-mint-lt shadow-xl" aria-label="Menu">
+          <button type="button" aria-label="Fermer le menu" className="drawer-shade absolute inset-0 bg-[rgba(22,35,43,0.55)]" onClick={() => setDrawer(false)} />
+          <aside className="drawer absolute inset-y-0 left-0 w-[min(300px,85vw)] bg-mint-lt shadow-xl" aria-label="Menu">
             <Sidebar
               onEditProfile={() => {
                 setDrawer(false);
@@ -70,7 +74,15 @@ export default function App() {
           </Suspense>
         </main>
       </div>
-      <ProfileDialog open={editing} profile={profile} onClose={() => setEditing(false)} onSave={setProfile} />
+      <ProfileDialog
+        open={editing}
+        profile={profile}
+        onClose={() => setEditing(false)}
+        onSave={(p) => {
+          setProfile(p);
+          toast({ text: "Profil enregistré" });
+        }}
+      />
     </div>
   );
 }

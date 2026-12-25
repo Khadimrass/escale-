@@ -1,5 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../lib/storeContext";
+import { useToast } from "../lib/toastContext";
 import { useCountryName } from "../lib/useOptions";
 import { Logo } from "./Brand";
 import { Icon } from "./Icon";
@@ -8,6 +9,7 @@ export function Sidebar({ onEditProfile, onNavigate }: { onEditProfile: () => vo
   const { conversations, profile, remove } = useStore();
   const countryName = useCountryName();
   const navigate = useNavigate();
+  const toast = useToast();
   const { pathname } = useLocation();
 
   return (
@@ -31,7 +33,7 @@ export function Sidebar({ onEditProfile, onNavigate }: { onEditProfile: () => vo
               to={`/c/${c.id}`}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 rounded-[10px] pr-10 pl-3 text-[15px] text-ink no-underline hover:bg-mint ${isActive ? "bg-mint font-semibold" : ""}`
+                `flex min-h-11 items-center gap-3 rounded-[10px] pr-12 pl-3 text-[15px] text-ink no-underline hover:bg-mint ${isActive ? "bg-mint font-semibold" : ""}`
               }
             >
               <span className="flex text-soft">
@@ -43,10 +45,18 @@ export function Sidebar({ onEditProfile, onNavigate }: { onEditProfile: () => vo
               type="button"
               aria-label={`Supprimer « ${c.title} »`}
               onClick={() => {
-                remove(c.id);
-                if (pathname === `/c/${c.id}`) navigate("/");
+                const undo = remove(c.id);
+                const wasOpen = pathname === `/c/${c.id}`;
+                if (wasOpen) navigate("/");
+                toast({
+                  text: "Conversation supprimée",
+                  undo: () => {
+                    undo();
+                    if (wasOpen) navigate(`/c/${c.id}`);
+                  },
+                });
               }}
-              className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-soft opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-mint-lt focus:opacity-100"
+              className="absolute top-1/2 right-1 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-soft opacity-0 pointer-coarse:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-mint-lt focus:opacity-100"
             >
               <Icon name="trash" size={16} />
             </button>

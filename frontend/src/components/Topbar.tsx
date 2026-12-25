@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useStore } from "../lib/storeContext";
+import { useToast } from "../lib/toastContext";
 import { useIso3 } from "../lib/useOptions";
+import { SwapIcon } from "./Icon";
 
 export function Topbar({ title, shareText }: { title: string; shareText?: () => string }) {
   const { profile } = useStore();
   const iso3 = useIso3();
+  const toast = useToast();
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
@@ -17,8 +20,9 @@ export function Topbar({ title, shareText }: { title: string; shareText?: () => 
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }
-    } catch {
-      /* partage annulé */
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return; // partage annulé
+      toast({ text: "La copie n'a pas marché. Sélectionne le texte à la main.", tone: "error" });
     }
   };
 
@@ -29,7 +33,8 @@ export function Topbar({ title, shareText }: { title: string; shareText?: () => 
         Passeport {iso3(profile.passport)} · Résidence {iso3(profile.residence)}
       </span>
       {shareText && (
-        <button type="button" onClick={share} className="no-print ml-auto min-h-10 rounded-full bg-mint-lt px-4 text-sm font-semibold text-ink" aria-live="polite">
+        <button type="button" onClick={share} className="no-print ml-auto inline-flex min-h-10 items-center gap-2 rounded-full bg-mint-lt px-4 text-sm font-semibold text-ink" aria-live="polite">
+          <SwapIcon from="share" to="check" on={copied} size={16} />
           {copied ? "Copié" : "Partager"}
         </button>
       )}

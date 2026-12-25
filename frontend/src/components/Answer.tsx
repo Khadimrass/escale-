@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import { shortDate } from "../lib/format";
 import { parseBlocks, plainText } from "../lib/markdown";
 import type { AssistantMessage, Source, Step, Widget } from "../lib/types";
 import { Stamp } from "./Brand";
 import { BudgetCard, Checklist, FlightCard, Followups } from "./Cards";
-import { Icon, Spinner } from "./Icon";
+import { Icon, Spinner, SwapIcon } from "./Icon";
 import { BlockView } from "./Markdown";
 
 function find<K extends Widget["kind"]>(widgets: Widget[], kind: K) {
@@ -67,30 +67,49 @@ function SourceList({ sources, anchor }: { sources: Source[]; anchor: string }) 
 }
 
 function Actions({ m, printable }: { m: AssistantMessage; printable: boolean }) {
-  const [state, setState] = useState<"" | "copied" | "useful" | "error">("");
-  const btn = "flex size-10 items-center justify-center rounded-[10px] border border-line bg-card text-soft hover:text-ink";
-  const send = (verdict: "useful" | "error") => {
-    void api.feedback({ verdict, question: m.question, answer: m.text });
-    setState(verdict);
+  const [note, setNote] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [verdict, setVerdict] = useState<"" | "useful" | "error">("");
+  const btn = "flex size-10 items-center justify-center rounded-[10px] border border-line bg-card text-soft hover:text-ink aria-pressed:border-petrol aria-pressed:bg-mint aria-pressed:text-petrol";
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copy = async () => {
+    const refs = m.sources.map((s) => `[${s.n}] ${s.title} : ${s.url}`).join("\n");
+    try {
+      await navigator.clipboard.writeText(`${plainText(m.text)}\n\nSources :\n${refs}`);
+      setCopied(true);
+      setNote("Réponse copiée.");
+    } catch {
+      setNote("La copie n'a pas marché.");
+    }
   };
+
+  const send = async (v: "useful" | "error") => {
+    setVerdict(v); // réaction immédiate, corrigée si l'envoi échoue
+    try {
+      const r = await api.feedback({ verdict: v, question: m.question, answer: m.text });
+      if (!r.ok) throw new Error(String(r.status));
+      setNote(v === "useful" ? "Merci !" : "Merci, l'erreur est signalée.");
+    } catch {
+      setVerdict("");
+      setNote("Ton avis n'a pas pu être envoyé. Réessaie.");
+    }
+  };
+
   return (
     <div className="no-print flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        className={btn}
-        aria-label="Copier la réponse"
-        onClick={async () => {
-          const refs = m.sources.map((s) => `[${s.n}] ${s.title} : ${s.url}`).join("\n");
-          await navigator.clipboard?.writeText(`${plainText(m.text)}\n\nSources :\n${refs}`);
-          setState("copied");
-        }}
-      >
-        <Icon name="copy" size={18} />
+      <button type="button" className={btn} aria-label="Copier la réponse" onClick={copy}>
+        <SwapIcon from="copy" to="check" on={copied} size={18} />
       </button>
-      <button type="button" className={btn} aria-label="Réponse utile" aria-pressed={state === "useful"} onClick={() => send("useful")}>
+      <button type="button" className={btn} aria-label="Réponse utile" aria-pressed={verdict === "useful"} onClick={() => send("useful")}>
         <Icon name="check" size={18} />
       </button>
-      <button type="button" className={btn} aria-label="Signaler une erreur" aria-pressed={state === "error"} onClick={() => send("error")}>
+      <button type="button" className={btn} aria-label="Signaler une erreur" aria-pressed={verdict === "error"} onClick={() => send("error")}>
         <Icon name="alert" size={18} />
       </button>
       {printable && (
@@ -99,7 +118,7 @@ function Actions({ m, printable }: { m: AssistantMessage; printable: boolean }) 
         </button>
       )}
       <span className="text-[13px] text-soft" aria-live="polite">
-        {state === "copied" ? "Réponse copiée." : state === "useful" ? "Merci !" : state === "error" ? "Merci, l'erreur est signalée." : ""}
+        {note}
       </span>
     </div>
   );

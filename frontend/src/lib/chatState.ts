@@ -9,7 +9,8 @@ export type Action =
   | { type: "start"; id: string; question: string; now: number }
   | { type: "event"; id: string; event: ChatEvent }
   | { type: "fail"; id: string; message: string }
-  | { type: "remove"; id: string };
+  | { type: "remove"; id: string }
+  | { type: "putBack"; conversation: Conversation; index: number };
 
 function updateLast(c: Conversation, fn: (m: AssistantMessage) => AssistantMessage): Conversation {
   const messages = [...c.messages];
@@ -61,19 +62,19 @@ export function reducer(state: State, a: Action): State {
       };
     case "remove":
       return { conversations: state.conversations.filter((c) => c.id !== a.id) };
+    case "putBack":
+      return { conversations: state.conversations.filter((c) => c.id !== a.conversation.id).toSpliced(a.index, 0, interrupted(a.conversation)) };
   }
 }
 
-/** Au rechargement, une réponse restée « en cours » ne reprendra pas : on la marque interrompue. */
+/** Une réponse restée « en cours » (page rechargée, conversation supprimée) ne reprendra pas : on la marque interrompue. */
+const interrupted = (c: Conversation) => updateLast(c, (m) => (m.status === "streaming" ? { ...m, status: "error", error: "Réponse interrompue." } : m));
+
 export function restore(raw: string | null): State {
   try {
     const parsed = raw ? (JSON.parse(raw) as State) : null;
     if (!parsed || !Array.isArray(parsed.conversations)) return { conversations: [] };
-    return {
-      conversations: parsed.conversations.map((c) =>
-        updateLast(c, (m) => (m.status === "streaming" ? { ...m, status: "error", error: "Réponse interrompue." } : m)),
-      ),
-    };
+    return { conversations: parsed.conversations.map(interrupted) };
   } catch {
     return { conversations: [] };
   }
