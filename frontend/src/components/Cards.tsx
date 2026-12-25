@@ -6,8 +6,8 @@ import { Cite } from "./Markdown";
 
 export function Card({ title, icon, children, className = "" }: { title: string; icon: IconName; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-line bg-card px-6 py-4 ${className}`}>
-      <h3 className="mt-0 mb-3 flex items-center gap-2 text-[15px] text-soft">
+    <section className={`rounded-2xl border border-line bg-card px-5.25 py-3.25 ${className}`}>
+      <h3 className="mt-0 mb-3.25 flex items-center gap-2 text-[15px] text-soft">
         <Icon name={icon} size={18} /> {title}
       </h3>
       {children}
@@ -19,7 +19,7 @@ function Leg({ code, city, label }: { code: string; city: string; label: string 
   return (
     <div className="min-w-0">
       <p className="m-0 font-mono text-[26px] font-semibold tracking-[0.02em] sm:text-[30px]">{code}</p>
-      <p className="m-0 mt-0.5 truncate text-[13px] text-soft">{city}</p>
+      <p className="m-0 mt-0.75 truncate text-[13px] text-soft">{city}</p>
       <p className="m-0 mt-2 text-sm font-semibold">{label}</p>
     </div>
   );
@@ -33,11 +33,11 @@ export function FlightCard({ f, anchor, refNumber }: { f: FlightData; anchor: st
   ];
   return (
     <section aria-label="Vol proposé" className="grid overflow-hidden rounded-2xl border border-line bg-card sm:grid-cols-[minmax(0,1fr)_190px]">
-      <div className="px-6 py-4">
-        <h3 className="mt-0 mb-3 flex items-center gap-2 text-[15px] text-soft">
+      <div className="px-5.25 py-3.25">
+        <h3 className="mt-0 mb-3.25 flex items-center gap-2 text-[15px] text-soft">
           <Icon name="plane" size={18} /> Vol{f.carriers.length ? `, ${f.carriers.join(" et ")}` : ""}
         </h3>
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-3.25 sm:gap-3.25">
           {legs.map((l, i) => (
             <div key={`${l.code}-${i}`} className="contents">
               {i > 0 && <span aria-hidden="true" className="h-0 min-w-4 flex-1 border-t-2 border-dashed border-line" />}
@@ -46,27 +46,27 @@ export function FlightCard({ f, anchor, refNumber }: { f: FlightData; anchor: st
           ))}
         </div>
         {f.transit_ok ? (
-          <p className="m-0 mt-4 flex items-start gap-2 text-sm font-semibold text-green">
-            <Icon name="check" size={16} stroke={2.2} className="mt-0.5 flex-none" />
+          <p className="m-0 mt-3.25 flex items-start gap-2 text-sm font-semibold text-green">
+            <Icon name="check" size={16} stroke={2.2} className="mt-0.75 flex-none" />
             {f.via.length ? `Escale${f.via.length > 1 ? "s" : ""} sans visa de transit pour ton passeport` : "Vol direct"}
           </p>
         ) : (
-          <ul className="m-0 mt-4 flex list-none flex-col gap-1 p-0 text-sm font-semibold text-violet">
+          <ul className="m-0 mt-3.25 flex list-none flex-col gap-1.25 p-0 text-sm font-semibold text-violet">
             {f.transit_problems.map((p) => (
               <li key={p} className="flex items-start gap-2">
-                <Icon name="alert" size={16} className="mt-0.5 flex-none" /> {p}
+                <Icon name="alert" size={16} className="mt-0.75 flex-none" /> {p}
               </li>
             ))}
           </ul>
         )}
         {f.warnings.map((w) => (
           <p key={w} className="m-0 mt-2 flex items-start gap-2 text-sm text-amber">
-            <Icon name="alert" size={16} className="mt-0.5 flex-none" /> {w}
+            <Icon name="alert" size={16} className="mt-0.75 flex-none" /> {w}
           </p>
         ))}
-        {f.note && <p className="m-0 mt-3 text-[13px] leading-snug text-soft">{f.note}</p>}
+        {f.note && <p className="m-0 mt-3.25 text-[13px] leading-snug text-soft">{f.note}</p>}
       </div>
-      <div className="flex flex-col justify-center gap-1 border-t-2 border-dashed border-line bg-paper px-6 py-4 sm:border-t-0 sm:border-l-2">
+      <div className="flex flex-col justify-center gap-1.25 border-t-2 border-dashed border-line bg-paper px-5.25 py-3.25 sm:border-t-0 sm:border-l-2">
         <p className="m-0 text-[13px] text-soft">{f.dates.retour ? "Aller-retour" : "Aller simple"}</p>
         <p className="m-0 font-mono text-[26px] font-semibold">{money(f.price, f.currency)}</p>
         <p className="m-0 text-[13px] text-soft">
@@ -91,8 +91,8 @@ export function BudgetCard({ b }: { b: BudgetData }) {
             </tr>
           ))}
           <tr>
-            <td className="border-t-2 border-ink py-3 text-[15px] font-bold">Total estimé</td>
-            <td className="border-t-2 border-ink py-3 text-right font-mono text-[17px] font-semibold whitespace-nowrap">{money(b.total_target, b.currency)}</td>
+            <td className="border-t-2 border-ink py-3.25 text-[15px] font-bold">Total estimé</td>
+            <td className="border-t-2 border-ink py-3.25 text-right font-mono text-[17px] font-semibold whitespace-nowrap">{money(b.total_target, b.currency)}</td>
           </tr>
         </tbody>
       </table>
@@ -109,10 +109,9 @@ export function Checklist({ items }: { items: string[] }) {
   return (
     <Card title="Avant de partir" icon="list">
       {items.map((t, i) => (
-        <label key={t} className="flex min-h-10 items-center gap-3 text-[15px]">
+        <label key={t} className="tick text-[15px]">
           <input
             type="checkbox"
-            className="size-5 flex-none accent-petrol"
             checked={done[i] ?? false}
             onChange={(e) => setDone((d) => d.map((v, k) => (k === i ? e.target.checked : v)))}
           />
@@ -126,8 +125,8 @@ export function Checklist({ items }: { items: string[] }) {
 export function Followups({ questions, onAsk, disabled }: { questions: string[]; onAsk: (q: string) => void; disabled?: boolean }) {
   if (!questions.length) return null;
   return (
-    <div className="no-print rounded-[14px] bg-card px-4 py-4">
-      <p className="mt-0 mb-3 text-[15px] font-semibold">Pour aller plus loin :</p>
+    <div className="no-print rounded-[14px] bg-card px-5.25 py-3.25">
+      <p className="mt-0 mb-3.25 text-[15px] font-semibold">Pour aller plus loin :</p>
       <div className="flex flex-wrap gap-2">
         {questions.map((q) => (
           <button
@@ -135,7 +134,7 @@ export function Followups({ questions, onAsk, disabled }: { questions: string[];
             type="button"
             disabled={disabled}
             onClick={() => onAsk(q)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border-[1.5px] border-line bg-card px-4 text-left text-sm font-semibold text-ink hover:border-petrol disabled:opacity-60"
+            className="act inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-line bg-card px-5.25 text-left text-sm font-semibold text-ink hover:border-petrol disabled:opacity-60"
           >
             <Icon name="search" size={16} /> {q}
           </button>

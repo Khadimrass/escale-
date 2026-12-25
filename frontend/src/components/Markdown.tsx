@@ -6,7 +6,7 @@ export function Cite({ n, anchor }: { n: number; anchor: string }) {
     <a
       href={`#${anchor}-${n}`}
       aria-label={`Source ${n}`}
-      className="mx-px inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-cite px-1 align-[1px] font-mono text-xs font-semibold text-petrol no-underline"
+      className="mx-px inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-cite px-1.25 align-[1px] font-mono text-xs font-semibold text-petrol no-underline"
     >
       {n}
     </a>
@@ -54,7 +54,7 @@ export function BlockView({ block, anchor, className = "", caret = false }: { bl
     );
   const Tag = block.kind;
   return (
-    <Tag className={`m-0 flex flex-col gap-2 pl-6 leading-[1.55] ${block.kind === "ul" ? "list-disc" : "list-decimal"} ${className}${c}`}>
+    <Tag className={`m-0 flex flex-col gap-2 pl-5.25 leading-[1.55] ${block.kind === "ul" ? "list-disc" : "list-decimal"} ${className}${c}`}>
       {block.items.map((item, i) => (
         <li key={i}>
           <InlineText parts={item} anchor={anchor} />

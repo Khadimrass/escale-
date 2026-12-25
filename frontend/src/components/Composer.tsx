@@ -35,7 +35,7 @@ export function Composer({ onSend, onStop, busy = false, placeholder = "Pose ta 
         submit();
       }}
     >
-      <div className="flex items-end gap-3 rounded-[18px] border-[1.5px] border-line bg-mint-lt focus-within:border-petrol focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-[#f2c14e] py-3 pr-3 pl-4 shadow-[0_10px_24px_-18px_rgba(22,35,43,0.5)]">
+      <div className="flex items-end gap-3.25 rounded-[18px] border-[1.5px] border-line bg-mint-lt focus-within:border-petrol focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-[#f2c14e] py-3.25 pr-3.25 pl-5.25 shadow-[0_10px_24px_-18px_rgba(22,35,43,0.5)]">
         <label className="min-w-0 flex-1">
           <span className="sr-only">Ta question</span>
           <textarea
@@ -56,7 +56,7 @@ export function Composer({ onSend, onStop, busy = false, placeholder = "Pose ta 
           />
         </label>
         {busy ? (
-          <button type="button" onClick={onStop} aria-label="Arrêter la réponse" className="flex size-11 flex-none items-center justify-center rounded-xl bg-soft text-white">
+          <button type="button" onClick={onStop} aria-label="Arrêter la réponse" className="act flex size-12 flex-none items-center justify-center rounded-xl bg-soft text-white">
             <Icon name="stop" size={20} />
           </button>
         ) : (
@@ -64,7 +64,7 @@ export function Composer({ onSend, onStop, busy = false, placeholder = "Pose ta 
             type="submit"
             aria-label="Envoyer"
             disabled={value.trim().length < 2}
-            className="flex size-11 flex-none items-center justify-center rounded-xl bg-petrol text-white disabled:opacity-60"
+            className="act flex size-12 flex-none items-center justify-center rounded-xl bg-petrol text-white hover:bg-petrol-dk disabled:opacity-60"
           >
             <Icon name="send" size={20} />
           </button>

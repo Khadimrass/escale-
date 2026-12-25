@@ -1,0 +1,516 @@
+/* Gestes communs : boutons, menus, cases à cocher et chargement.
+   Espacements : 5, 8, 13, 21, 34, 55 px. 8 entre petits éléments, 13 entre groupes, 34 entre grandes zones. */
+
+/* ------------------------------- Boutons ------------------------------- */
+
+/* Le bouton s'enfonce sous le doigt, puis dit où il en est : en cours, puis « c'est fait » en vert */
+.act {
+  position: relative;
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms,
+    box-shadow 160ms,
+    transform 120ms;
+}
+.act:active:not(:disabled) {
+  transform: scale(0.97);
+}
+/* Les trois textes occupent la même place : le bouton ne change pas de largeur */
+.act__texts {
+  display: inline-grid;
+  white-space: nowrap;
+  place-items: center;
+}
+.act__texts > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    opacity 180ms,
+    filter 180ms,
+    transform 180ms,
+    visibility 180ms;
+}
+.act__texts > .is-off {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(4px);
+}
+.act.is-busy,
+.act.is-busy:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+.act.is-done,
+.act.is-done:disabled,
+.act.is-done:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--g-done);
+  color: var(--g-done-text, #fff);
+  opacity: 1;
+  box-shadow: none;
+  animation: g-done 320ms ease-out;
+}
+.act.is-done::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--g-done);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: g-wave 520ms ease-out both;
+}
+.act.is-done .drawn path {
+  stroke-dasharray: 1;
+  animation: g-draw 260ms 80ms ease-out both;
+}
+.drawn,
+.spin {
+  flex: none;
+}
+.spin {
+  animation: g-spin 800ms linear infinite;
+}
+@keyframes g-done {
+  40% {
+    transform: scale(1.05);
+  }
+}
+@keyframes g-wave {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    inset: -13px;
+    opacity: 0;
+  }
+}
+@keyframes g-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes g-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------- Menus ------------------------------- */
+
+.pick {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.pick.is-shown {
+  z-index: 50;
+}
+.pick__button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--g-line);
+  border-radius: var(--g-radius);
+  background: var(--g-card);
+  padding: 5px 13px;
+  color: var(--g-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms,
+    box-shadow 160ms,
+    transform 120ms;
+}
+.pick__button:hover {
+  border-color: var(--g-ink);
+}
+.pick__button:active {
+  transform: scale(0.98);
+}
+.pick.is-open > .pick__button {
+  border-color: var(--g-ink);
+  box-shadow: 0 0 0 4px var(--g-halo);
+}
+.pick__value {
+  display: inline-flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+.pick__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick__chevron {
+  display: flex;
+  flex: none;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pick.is-open .pick__chevron {
+  transform: rotate(180deg);
+}
+/* La valeur choisie remplace l'ancienne en passant du flou au net */
+.pick__value.is-fresh {
+  animation: g-fresh 220ms ease-out;
+}
+@keyframes g-fresh {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(5px);
+  }
+}
+
+/* Une chose à la fois : le reste de la page s'assombrit et se floute */
+.pick__veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--g-veil);
+  backdrop-filter: blur(4px);
+  animation: g-fade 180ms ease-out;
+}
+.pick__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 1;
+  display: flex;
+  width: max(100%, 280px);
+  max-width: calc(100vw - 26px);
+  max-height: 372px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--g-line);
+  border-radius: calc(var(--g-radius) + 4px);
+  background: var(--g-card);
+  color: var(--g-ink);
+  font-size: 16px;
+  line-height: 1.3;
+  box-shadow: 0 24px 60px -16px rgb(0 0 0 / 0.5);
+  transform-origin: 34px 0;
+  animation: g-menu 200ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+/* Hauteur fixe quand on peut chercher : le champ ne bouge pas pendant la saisie */
+.pick__menu.is-long {
+  height: 372px;
+}
+.pick__menu.is-right {
+  right: 0;
+  left: auto;
+  transform-origin: calc(100% - 34px) 0;
+}
+.pick__menu.is-up {
+  top: auto;
+  bottom: calc(100% + 8px);
+  transform-origin: 34px 100%;
+}
+/* Dans une fenêtre qui défile, le menu se pose par-dessus au lieu d'être coupé */
+.pick__menu.is-fixed {
+  position: fixed;
+  top: var(--top);
+  right: auto;
+  bottom: auto;
+  left: var(--left);
+  width: var(--width);
+}
+.pick__veil.is-leaving,
+.pick__menu.is-leaving {
+  opacity: 0;
+  transition: opacity 140ms;
+  pointer-events: none;
+}
+@keyframes g-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes g-menu {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-5px);
+  }
+}
+.pick__head {
+  display: none;
+}
+.pick__search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--g-line);
+  padding: 0 13px;
+  color: var(--g-soft);
+}
+.pick .pick__search input,
+.pick .pick__search input:focus {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--g-ink);
+  font-size: 16px;
+  outline: none;
+  box-shadow: none;
+}
+.pick__list {
+  position: relative;
+  margin: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  list-style: none;
+  outline: none;
+}
+.pick__empty {
+  padding: 13px;
+  color: var(--g-soft);
+}
+/* La surbrillance saute d'un choix à l'autre sans glisser : on s'en sert trop souvent pour l'animer */
+.pick__option {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: calc(var(--g-radius) * 0.75);
+  padding: 0 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pick__option[data-active="true"] {
+  background: var(--g-hover);
+}
+.pick__option.is-picked {
+  background: var(--g-picked);
+}
+.pick__option.is-picked .drawn path {
+  stroke-dasharray: 1;
+  animation: g-draw 160ms ease-out both;
+}
+.pick__detail {
+  overflow: hidden;
+  color: var(--g-soft);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick__mark {
+  display: flex;
+  margin-left: auto;
+  color: var(--g-mark, var(--g-done));
+}
+.pick__flag {
+  width: 24px;
+  height: 18px;
+  flex: none;
+  border: 1px solid var(--g-line);
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+/* Sur téléphone, le menu monte du bas de l'écran, à portée du pouce, et se referme en le tirant vers le bas */
+@media (max-width: 767px) {
+  .pick__menu,
+  .pick__menu.is-long,
+  .pick__menu.is-right,
+  .pick__menu.is-up,
+  .pick__menu.is-fixed {
+    position: fixed;
+    inset: auto 0 var(--keyboard, 0px);
+    width: auto;
+    max-width: none;
+    max-height: calc(var(--room, 100dvh) * 0.72);
+    border-width: 0;
+    border-radius: 21px 21px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(var(--pull, 0px));
+    animation: g-sheet 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  /* Le fond du menu continue sous l'écran : rien ne se découvre quand on tire vers le haut */
+  .pick__menu {
+    box-shadow:
+      0 100px 0 100px var(--g-card),
+      0 -24px 60px -16px rgb(0 0 0 / 0.5);
+    clip-path: inset(-80px 0 -100px);
+  }
+  .pick__menu.is-long {
+    height: calc(var(--room, 100dvh) * 0.72);
+  }
+  .pick__menu.is-back {
+    transition: transform 340ms cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+  .pick__menu.is-leaving {
+    transform: translateY(100%);
+    opacity: 1;
+    transition: transform 140ms ease-in;
+  }
+  .pick__head {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 8px 5px 21px;
+    font-size: 18px;
+    font-weight: 700;
+    touch-action: none;
+  }
+  .pick__head::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: calc(50% - 21px);
+    width: 42px;
+    height: 5px;
+    border-radius: 5px;
+    background: var(--g-line);
+  }
+  .pick__close {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .pick__option {
+    min-height: 50px;
+    font-size: 17px;
+  }
+}
+@keyframes g-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ------------------------------- Cases à cocher ------------------------------- */
+
+.tick {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 13px;
+  cursor: pointer;
+}
+.tick > input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--g-soft);
+  border-radius: 7px;
+  background: var(--g-card);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background-color 140ms,
+    border-color 140ms,
+    transform 120ms;
+}
+.tick:hover > input[type="checkbox"] {
+  border-color: var(--g-ink);
+}
+.tick:active > input[type="checkbox"] {
+  transform: scale(0.88);
+}
+.tick > input[type="checkbox"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--g-done-text, #fff);
+  clip-path: polygon(14% 47%, 4% 58%, 39% 91%, 97% 22%, 86% 11%, 38% 68%);
+  transform: scale(0);
+  transition: transform 180ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.tick > input[type="checkbox"]:checked {
+  border-color: var(--g-done);
+  background: var(--g-done);
+}
+.tick > input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+
+/* ------------------------------- Chargement ------------------------------- */
+
+/* La forme de ce qui va arriver, dès le clic */
+.bone {
+  display: block;
+  border-radius: 8px;
+  background: var(--g-bone);
+  animation: g-breathe 1.4s ease-in-out infinite;
+}
+@keyframes g-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+/* Le contenu arrive en remontant derrière un masque */
+.arrive {
+  animation: g-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes g-arrive {
+  from {
+    clip-path: inset(0 -34px 100%);
+    transform: translateY(21px);
+  }
+  to {
+    clip-path: inset(-34px);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act,
+  .act__texts > *,
+  .pick__button,
+  .pick__chevron,
+  .pick__menu,
+  .pick__veil,
+  .tick > input[type="checkbox"],
+  .tick > input[type="checkbox"]::before {
+    transition: none;
+  }
+  .act.is-done,
+  .act.is-done::after,
+  .act.is-done .drawn path,
+  .pick__value.is-fresh,
+  .pick__menu,
+  .pick__veil,
+  .pick__option.is-picked .drawn path,
+  .bone,
+  .arrive {
+    animation: none;
+  }
+  .act.is-done::after {
+    display: none;
+  }
+}

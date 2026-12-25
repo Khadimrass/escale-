@@ -33,10 +33,10 @@ export function ConversationPage() {
   return (
     <>
       <Topbar title={conv.title} shareText={shareText} />
-      <div className="mx-auto box-border flex w-full max-w-[820px] flex-1 flex-col gap-6 px-4 py-8 sm:px-8">
+      <div className="mx-auto box-border flex w-full max-w-[820px] flex-1 flex-col gap-5.25 px-5.25 py-8.5 sm:px-8.5">
         {conv.messages.map((m, i) =>
           m.role === "user" ? (
-            <div key={i} data-question className="max-w-[560px] self-end rounded-[18px_18px_4px_18px] bg-mint px-4 py-4 text-base leading-normal whitespace-pre-wrap text-black">
+            <div key={i} data-question className="max-w-[560px] self-end rounded-[18px_18px_4px_18px] bg-mint px-5.25 py-3.25 text-base leading-normal whitespace-pre-wrap text-black">
               {m.text}
             </div>
           ) : (
@@ -52,7 +52,7 @@ export function ConversationPage() {
         )}
         <div ref={endRef} />
       </div>
-      <div className="sticky bottom-0 bg-petrol px-4 pt-2 pb-6 sm:px-8">
+      <div className="sticky bottom-0 bg-petrol px-5.25 pt-2 pb-5.25 sm:px-8.5">
         <Composer onSend={(q) => void ask(conv.id, q)} onStop={() => stop(conv.id)} busy={busy} placeholder="Pose une autre question…" />
       </div>
     </>

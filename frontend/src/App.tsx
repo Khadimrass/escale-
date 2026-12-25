@@ -29,7 +29,7 @@ export default function App() {
   return (
     <div className="flex min-h-dvh bg-mint-lt text-ink">
       <ScrollToTop />
-      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3.25 focus:py-2">
         Aller au contenu
       </a>
       <aside className="no-print sticky top-0 hidden h-dvh w-[288px] flex-none bg-mint-lt lg:block">
@@ -52,19 +52,19 @@ export default function App() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col bg-petrol">
-        <header className="no-print flex items-center gap-2 bg-mint-lt px-3 py-4 lg:hidden">
-          <button type="button" aria-label="Menu" onClick={() => setDrawer(true)} className="flex size-11 items-center justify-center rounded-xl text-ink">
+        <header className="no-print flex items-center gap-2 bg-mint-lt px-3.25 py-3.25 lg:hidden">
+          <button type="button" aria-label="Menu" onClick={() => setDrawer(true)} className="act flex size-12 items-center justify-center rounded-xl text-ink">
             <Icon name="menu" size={22} />
           </button>
           <Link to="/" className="no-underline" aria-label="Escale, accueil">
             <Logo size={28} />
           </Link>
-          <Link to="/" aria-label="Nouvelle conversation" className="ml-auto flex size-11 items-center justify-center rounded-xl bg-petrol text-white hover:text-white">
+          <Link to="/" aria-label="Nouvelle conversation" className="act ml-auto flex size-12 items-center justify-center rounded-xl bg-petrol text-white hover:text-white">
             <Icon name="plus" size={20} />
           </Link>
         </header>
         <main id="contenu" className="flex min-w-0 flex-1 flex-col bg-petrol">
-          <Suspense fallback={<p className="p-8 text-on-petrol">Chargement…</p>}>
+          <Suspense fallback={<Waiting />}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/c/:id" element={<ConversationPage />} />
@@ -83,6 +83,20 @@ export default function App() {
           toast({ text: "Profil enregistré" });
         }}
       />
+    </div>
+  );
+}
+
+/** La forme de la page à venir, le temps de la charger. */
+function Waiting() {
+  return (
+    <div className="flex flex-col gap-3.25 p-5.25 sm:p-8.5">
+      <p role="status" className="sr-only">
+        Chargement…
+      </p>
+      <span className="bone" style={{ width: "38%", height: 34 }} />
+      <span className="bone" style={{ width: "62%", height: 16 }} />
+      <span className="bone" style={{ height: 233, borderRadius: 21 }} />
     </div>
   );
 }

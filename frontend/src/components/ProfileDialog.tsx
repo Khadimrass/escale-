@@ -1,110 +1,94 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../lib/api";
 import type { Profile } from "../lib/types";
+import { Flag } from "./Flag";
 import { Icon } from "./Icon";
-
-const field = "mt-1 block min-h-11 w-full rounded-xl border-[1.5px] border-line bg-white px-3 text-[15px] text-ink";
+import { Menu } from "./Menu";
 
 export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolean; profile: Profile; onClose: () => void; onSave: (p: Profile) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState(profile);
-  const [airportQuery, setAirportQuery] = useState(profile.home);
+  const [airportQuery, setAirportQuery] = useState("");
   const { data: options } = useQuery({ queryKey: ["options"], queryFn: api.options, staleTime: Infinity });
-  const { data: airports } = useQuery({
+  const { data: airports, isFetching } = useQuery({
     queryKey: ["airports", airportQuery],
     queryFn: () => api.airports(airportQuery),
-    enabled: airportQuery.length >= 2 && open,
+    enabled: airportQuery.trim().length >= 2 && open,
   });
+  const { data: home } = useQuery({ queryKey: ["airports", draft.home], queryFn: () => api.airports(draft.home), enabled: open, staleTime: Infinity });
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
       setDraft(profile);
-      setAirportQuery(profile.home);
       d.showModal?.();
     } else if (!open && d.open) d.close?.();
   }, [open, profile]);
 
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setDraft((p) => ({ ...p, [k]: v }));
-  const countries = options?.countries ?? [];
+  const countries = useMemo(() => (options?.countries ?? []).map((c) => ({ value: c.code, label: c.name, keywords: `${c.code} ${c.iso3}`, icon: <Flag code={c.code} /> })), [options]);
+  const place = (a: { code: string; city: string; name: string }) => ({ value: a.code, label: a.city, detail: `${a.code} · ${a.name}` });
+  const homeCity = home?.find((a) => a.code === draft.home)?.city;
 
   return (
     <dialog
       ref={ref}
       onClose={onClose}
       aria-labelledby="profile-title"
-      className="m-auto w-[min(520px,calc(100vw-24px))] rounded-[20px] border border-line bg-mint-lt p-0 text-ink backdrop:bg-[rgba(22,35,43,0.55)]"
+      className="m-auto w-[min(520px,calc(100vw-24px))] window rounded-[21px] border border-line bg-mint-lt p-0 text-ink"
     >
       <form
         method="dialog"
-        className="flex flex-col gap-4 p-6"
+        className="flex flex-col gap-3.25 p-5.25"
         onSubmit={(e) => {
           e.preventDefault();
-          const home = /^[A-Za-z]{3}$/.test(airportQuery) ? airportQuery.toUpperCase() : draft.home;
-          onSave({ ...draft, home });
+          onSave(draft);
           onClose();
         }}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.25">
           <h2 id="profile-title" className="m-0 flex items-center gap-2 font-display text-2xl font-extrabold">
             <Icon name="passport" size={22} /> Ton profil voyageur
           </h2>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="ml-auto flex size-10 items-center justify-center rounded-xl text-soft hover:bg-mint">
+          <button type="button" onClick={onClose} aria-label="Fermer" className="act ml-auto flex size-12 flex-none items-center justify-center rounded-xl text-soft hover:bg-mint">
             <Icon name="close" />
           </button>
         </div>
         <p className="m-0 text-sm text-soft">Escale vérifie chaque règle pour ce passeport et ces documents. Rien n'est envoyé ailleurs que pour répondre à tes questions.</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-semibold">
-            Passeport
-            <select className={field} value={draft.passport} onChange={(e) => set("passport", e.target.value)}>
-              {countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm font-semibold">
-            Pays de résidence
-            <select className={field} value={draft.residence} onChange={(e) => set("residence", e.target.value)}>
-              {countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm font-semibold">
-            Monnaie
-            <select className={field} value={draft.currency} onChange={(e) => set("currency", e.target.value)}>
-              {(options?.currencies ?? [draft.currency]).map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm font-semibold">
-            Aéroport de départ
-            <input className={field} list="airport-options" value={airportQuery} onChange={(e) => setAirportQuery(e.target.value)} placeholder="IST" autoComplete="off" />
-            <datalist id="airport-options">
-              {airports?.map((a) => (
-                <option key={a.code} value={a.code}>
-                  {a.city} · {a.name}
-                </option>
-              ))}
-            </datalist>
-          </label>
+        <div className="grid gap-3.25 sm:grid-cols-2">
+          <Field label="Passeport">
+            <Menu floating label="Passeport" search="Chercher un pays" value={draft.passport} choices={countries} onChange={(v) => set("passport", v)} />
+          </Field>
+          <Field label="Pays de résidence">
+            <Menu floating label="Pays de résidence" search="Chercher un pays" value={draft.residence} choices={countries} onChange={(v) => set("residence", v)} />
+          </Field>
+          <Field label="Monnaie">
+            <Menu floating label="Monnaie" value={draft.currency} choices={(options?.currencies ?? [draft.currency]).map((c) => ({ value: c, label: c }))} onChange={(v) => set("currency", v)} />
+          </Field>
+          <Field label="Aéroport de départ">
+            <Menu
+              floating
+              label="Aéroport de départ"
+              search="Ville ou code, ex. IST"
+              hint="Écris une ville ou un code d'aéroport."
+              value={draft.home}
+              selected={{ value: draft.home, label: homeCity ? `${homeCity} (${draft.home})` : draft.home }}
+              choices={airportQuery.trim().length < 2 ? [] : (airports ?? []).map(place)}
+              loading={isFetching}
+              onQuery={setAirportQuery}
+              onChange={(v) => set("home", v)}
+            />
+          </Field>
         </div>
-        <fieldset className="m-0 rounded-xl border border-line p-3">
-          <legend className="px-1 text-sm font-semibold">Visas et titres que tu as déjà</legend>
-          <div className="grid gap-1 sm:grid-cols-2">
+        <fieldset className="m-0 rounded-xl border border-line p-3.25">
+          <legend className="px-1.25 text-sm font-semibold">Visas et titres que tu as déjà</legend>
+          <div className="grid gap-1.25 sm:grid-cols-2">
             {Object.entries(options?.documents ?? {}).map(([code, label]) => (
-              <label key={code} className="flex min-h-10 items-center gap-3 text-[14px]">
+              <label key={code} className="tick text-[15px]">
                 <input
                   type="checkbox"
-                  className="size-5 accent-petrol"
                   checked={draft.documents.includes(code)}
                   onChange={(e) => set("documents", e.target.checked ? [...draft.documents, code] : draft.documents.filter((d) => d !== code))}
                 />
@@ -113,15 +97,26 @@ export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolea
             ))}
           </div>
         </fieldset>
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onClose} className="min-h-11 rounded-xl border-[1.5px] border-line bg-white px-4 font-semibold text-ink">
+        <div className="sticky -bottom-5.25 -mx-5.25 -mb-5.25 flex justify-end gap-3.25 border-t border-line bg-mint-lt p-5.25">
+          <button type="button" onClick={onClose} className="act min-h-12 rounded-xl border-[1.5px] border-line bg-white px-5.25 font-semibold text-ink hover:border-ink">
             Annuler
           </button>
-          <button type="submit" className="min-h-11 rounded-xl bg-petrol px-6 font-semibold text-white">
+          <button type="submit" className="act min-h-12 rounded-xl bg-petrol px-5.25 font-semibold text-white hover:bg-petrol-dk">
             Enregistrer
           </button>
         </div>
       </form>
     </dialog>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.25">
+      <span aria-hidden="true" className="text-sm font-semibold">
+        {label}
+      </span>
+      {children}
+    </div>
   );
 }
