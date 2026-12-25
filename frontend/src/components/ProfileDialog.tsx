@@ -101,7 +101,7 @@ export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolea
           <legend className="px-1 text-sm font-semibold">Visas et titres que tu as déjà</legend>
           <div className="grid gap-1 sm:grid-cols-2">
             {Object.entries(options?.documents ?? {}).map(([code, label]) => (
-              <label key={code} className="flex min-h-10 items-center gap-2.5 text-[14px]">
+              <label key={code} className="flex min-h-10 items-center gap-3 text-[14px]">
                 <input
                   type="checkbox"
                   className="size-5 accent-petrol"
@@ -113,11 +113,11 @@ export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolea
             ))}
           </div>
         </fieldset>
-        <div className="flex justify-end gap-2.5">
+        <div className="flex justify-end gap-3">
           <button type="button" onClick={onClose} className="min-h-11 rounded-xl border-[1.5px] border-line bg-white px-4 font-semibold text-ink">
             Annuler
           </button>
-          <button type="submit" className="min-h-11 rounded-xl bg-petrol px-5 font-semibold text-white">
+          <button type="submit" className="min-h-11 rounded-xl bg-petrol px-6 font-semibold text-white">
             Enregistrer
           </button>
         </div>

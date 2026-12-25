@@ -2,7 +2,7 @@ import { Icon } from "./Icon";
 
 export function Logo({ size = 34 }: { size?: number }) {
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex items-center gap-3">
       <span
         className="flex items-center justify-center rounded-full border-petrol text-petrol"
         style={{ width: size, height: size, borderWidth: 2.5, transform: "rotate(-12deg)" }}
@@ -41,7 +41,7 @@ export function Stamp({ text, sub, tone, rotate = -4 }: { text: string; sub: str
     <div
       role="img"
       aria-label={`${text}, ${sub}`}
-      className="inline-flex flex-col items-center gap-0.5 rounded-xl px-[18px] py-2.5 text-center font-mono"
+      className="inline-flex flex-col items-center gap-0.5 rounded-xl px-4 py-3 text-center font-mono"
       style={{ border: `3px double ${color}`, color, transform: `rotate(${rotate}deg)` }}
     >
       <span className="text-[15px] font-semibold tracking-[0.06em]">{text}</span>

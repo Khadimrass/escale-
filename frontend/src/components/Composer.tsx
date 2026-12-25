@@ -35,7 +35,7 @@ export function Composer({ onSend, onStop, busy = false, placeholder = "Pose ta 
         submit();
       }}
     >
-      <div className="flex items-end gap-2.5 rounded-[18px] border-[1.5px] border-line bg-mint-lt focus-within:border-petrol focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-[#f2c14e] py-2.5 pr-2.5 pl-[18px] shadow-[0_10px_24px_-18px_rgba(22,35,43,0.5)]">
+      <div className="flex items-end gap-3 rounded-[18px] border-[1.5px] border-line bg-mint-lt focus-within:border-petrol focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-[#f2c14e] py-3 pr-3 pl-4 shadow-[0_10px_24px_-18px_rgba(22,35,43,0.5)]">
         <label className="min-w-0 flex-1">
           <span className="sr-only">Ta question</span>
           <textarea
@@ -52,7 +52,7 @@ export function Composer({ onSend, onStop, busy = false, placeholder = "Pose ta 
                 submit();
               }
             }}
-            className="block min-h-7 w-full resize-none border-0 bg-transparent py-1.5 text-base text-ink outline-none focus-visible:outline-none"
+            className="block min-h-7 w-full resize-none border-0 bg-transparent py-2 text-base text-ink outline-none focus-visible:outline-none"
           />
         </label>
         {busy ? (

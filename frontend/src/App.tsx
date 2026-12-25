@@ -48,7 +48,7 @@ export default function App() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col bg-petrol">
-        <header className="no-print flex items-center gap-2 bg-mint-lt px-3 py-3.5 lg:hidden">
+        <header className="no-print flex items-center gap-2 bg-mint-lt px-3 py-4 lg:hidden">
           <button type="button" aria-label="Menu" onClick={() => setDrawer(true)} className="flex size-11 items-center justify-center rounded-xl text-ink">
             <Icon name="menu" size={22} />
           </button>

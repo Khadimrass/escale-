@@ -54,7 +54,7 @@ export function BlockView({ block, anchor, className = "", caret = false }: { bl
     );
   const Tag = block.kind;
   return (
-    <Tag className={`m-0 flex flex-col gap-1.5 pl-5 leading-[1.55] ${block.kind === "ul" ? "list-disc" : "list-decimal"} ${className}${c}`}>
+    <Tag className={`m-0 flex flex-col gap-2 pl-6 leading-[1.55] ${block.kind === "ul" ? "list-disc" : "list-decimal"} ${className}${c}`}>
       {block.items.map((item, i) => (
         <li key={i}>
           <InlineText parts={item} anchor={anchor} />

@@ -21,9 +21,9 @@ const STATUS: Record<SourceDoc["status"], { label: string; cls: string; icon: "c
 
 function Metric({ r, title, detail }: { r?: Ratio; title: string; detail: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-mint p-[18px]">
+    <div className="rounded-2xl border border-line bg-mint p-4">
       <p className="m-0 font-mono text-[26px] font-semibold text-ink">{r && r.total ? `${r.score}/${r.total}` : "—"}</p>
-      <p className="mt-1.5 mb-0 text-[15px] font-semibold">{title}</p>
+      <p className="mt-2 mb-0 text-[15px] font-semibold">{title}</p>
       <p className="mt-0.5 mb-0 text-[13.5px] leading-[1.45] text-ink">{detail}</p>
     </div>
   );
@@ -36,7 +36,7 @@ function Evaluation({ e }: { e?: EvalResult }) {
       <h2 id="eval-title" className="mt-0 mb-1 font-display text-[26px] font-extrabold text-white">
         Évaluation automatique
       </h2>
-      <p className="mt-0 mb-3.5 text-[15px] text-on-petrol">
+      <p className="mt-0 mb-4 text-[15px] text-on-petrol">
         {ok
           ? `L'assistant a repassé ${ok.questions} questions dont la bonne réponse est connue, le ${shortDate(ok.run_on)} (${ok.models.join(", ")}).`
           : "L'assistant repasse un jeu de questions dont la bonne réponse est connue. Pas encore de mesure publiée."}
@@ -59,7 +59,7 @@ export default function SourcesPage() {
   return (
     <>
       <Topbar title="Sources officielles" />
-      <div className="mx-auto box-border flex w-full max-w-[1040px] flex-col gap-7 px-5 pt-9 pb-12 sm:px-8">
+      <div className="mx-auto box-border flex w-full max-w-[1040px] flex-col gap-8 px-4 pt-8 pb-12 sm:px-8">
         <div className="max-w-[700px]">
           <h2 className="m-0 font-display text-[34px] leading-[1.05] font-extrabold tracking-[-0.02em] text-white sm:text-[40px]">Ce que sait Escale</h2>
           <p className="mt-3 mb-0 text-[17px] leading-[1.55] text-on-petrol">
@@ -69,8 +69,8 @@ export default function SourcesPage() {
         </div>
         <ol className="m-0 flex list-none flex-wrap gap-3 p-0">
           {STEPS.map((s, i) => (
-            <li key={s.t} className="min-w-0 flex-[1_1_200px] rounded-2xl border border-line bg-mint p-[18px] text-black">
-              <p className="m-0 flex items-center gap-2.5 text-base font-semibold">
+            <li key={s.t} className="min-w-0 flex-[1_1_200px] rounded-2xl border border-line bg-mint p-4 text-black">
+              <p className="m-0 flex items-center gap-3 text-base font-semibold">
                 <span className="inline-flex size-7 items-center justify-center rounded-full border-2 border-petrol font-mono text-[13px] text-petrol">{i + 1}</span>
                 {s.t}
               </p>
@@ -83,11 +83,11 @@ export default function SourcesPage() {
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="text-[13px] text-soft">
-                <th className="p-3.5 font-semibold">Document</th>
-                <th className="p-3.5 font-semibold">Pays</th>
-                <th className="p-3.5 font-semibold">Type</th>
-                <th className="p-3.5 font-semibold">Dernière lecture</th>
-                <th className="p-3.5 font-semibold">État</th>
+                <th className="p-4 font-semibold">Document</th>
+                <th className="p-4 font-semibold">Pays</th>
+                <th className="p-4 font-semibold">Type</th>
+                <th className="p-4 font-semibold">Dernière lecture</th>
+                <th className="p-4 font-semibold">État</th>
               </tr>
             </thead>
             <tbody>
@@ -95,17 +95,17 @@ export default function SourcesPage() {
                 const st = STATUS[d.status];
                 return (
                   <tr key={d.id}>
-                    <td className="border-t border-line px-3.5 py-3 text-[15px] font-semibold">
+                    <td className="border-t border-line px-4 py-3 text-[15px] font-semibold">
                       <a href={d.url} target="_blank" rel="noreferrer">
                         {d.title}
                       </a>
                       {d.passages > 0 && <span className="block text-[13px] font-normal text-soft">{d.passages} passage{d.passages > 1 ? "s" : ""} indexé{d.passages > 1 ? "s" : ""}</span>}
                     </td>
-                    <td className="border-t border-line px-3.5 py-3 text-sm">{d.country}</td>
-                    <td className="border-t border-line px-3.5 py-3 text-sm text-soft">{d.kind}</td>
-                    <td className="border-t border-line px-3.5 py-3 font-mono text-[13px] whitespace-nowrap">{shortDate(d.status === "ok" || d.status === "changed" ? (d.checked_on ?? d.read_on) : d.read_on) || "—"}</td>
-                    <td className="border-t border-line px-3.5 py-3">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap ${st.cls}`}>
+                    <td className="border-t border-line px-4 py-3 text-sm">{d.country}</td>
+                    <td className="border-t border-line px-4 py-3 text-sm text-soft">{d.kind}</td>
+                    <td className="border-t border-line px-4 py-3 font-mono text-[13px] whitespace-nowrap">{shortDate(d.status === "ok" || d.status === "changed" ? (d.checked_on ?? d.read_on) : d.read_on) || "—"}</td>
+                    <td className="border-t border-line px-4 py-3">
+                      <span className={`inline-flex items-center gap-2 rounded-full px-3 py-0.5 text-[13px] font-semibold whitespace-nowrap ${st.cls}`}>
                         <Icon name={st.icon} size={14} stroke={2.2} /> {st.label}
                       </span>
                     </td>

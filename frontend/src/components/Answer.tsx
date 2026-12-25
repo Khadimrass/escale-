@@ -21,7 +21,7 @@ function Trace({ steps, streaming }: { steps: Step[]; streaming: boolean }) {
         <Icon name="tool" size={16} />
         {streaming && done < steps.length ? `Je vérifie… ${done}/${steps.length}` : `Ce que j'ai vérifié · ${steps.length} étape${steps.length > 1 ? "s" : ""}`}
       </summary>
-      <ul className="mt-2.5 mb-0 flex list-none flex-col gap-1.5 p-0 text-sm text-ink" aria-live="polite">
+      <ul className="mt-3 mb-0 flex list-none flex-col gap-2 p-0 text-sm text-ink" aria-live="polite">
         {steps.map((s) => (
           <li key={s.id} className="flex items-start gap-2">
             <span className={`mt-0.5 flex ${s.status === "error" ? "text-violet" : s.status === "done" ? "text-green" : "text-petrol"}`}>
@@ -47,7 +47,7 @@ function SourceList({ sources, anchor }: { sources: Source[]; anchor: string }) 
         {sources.map((s) => {
           const host = s.url.split("//")[1]?.split("/")[0].replace(/^www\./, "");
           return (
-            <li key={s.n} id={`${anchor}-${s.n}`} className="grid scroll-mt-6 grid-cols-[28px_minmax(0,1fr)] gap-2.5 border-t border-line py-2.5">
+            <li key={s.n} id={`${anchor}-${s.n}`} className="grid scroll-mt-6 grid-cols-[28px_minmax(0,1fr)] gap-3 border-t border-line py-3">
               <span className="font-mono text-[13px] font-semibold text-petrol">[{s.n}]</span>
               <span className="min-w-0">
                 <a href={s.url} target="_blank" rel="noreferrer" className="text-[14.5px] font-semibold break-words">
@@ -94,7 +94,7 @@ function Actions({ m, printable }: { m: AssistantMessage; printable: boolean }) 
         <Icon name="alert" size={18} />
       </button>
       {printable && (
-        <button type="button" onClick={() => window.print()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border-[1.5px] border-line bg-card px-3.5 text-sm font-semibold text-ink">
+        <button type="button" onClick={() => window.print()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border-[1.5px] border-line bg-card px-4 text-sm font-semibold text-ink">
           <Icon name="print" size={18} /> Exporter en PDF
         </button>
       )}
@@ -118,7 +118,7 @@ export function Answer({ m, anchor, onAsk, onRetry, busy }: { m: AssistantMessag
   const lastIndex = blocks.length - 1;
 
   return (
-    <article aria-label="Réponse d'Escale" aria-busy={streaming} className="flex flex-col gap-4 rounded-[20px] border border-line bg-mint-lt px-5 py-[22px] sm:px-6">
+    <article aria-label="Réponse d'Escale" aria-busy={streaming} className="flex flex-col gap-4 rounded-[20px] border border-line bg-mint-lt px-4 py-6 sm:px-6">
       <Trace steps={m.steps} streaming={streaming} />
       {streaming && !m.text && !m.steps.length && (
         <p className="m-0 flex items-center gap-2 text-soft">
@@ -126,7 +126,7 @@ export function Answer({ m, anchor, onAsk, onRetry, busy }: { m: AssistantMessag
         </p>
       )}
       {first && stamp ? (
-        <div className="flex flex-wrap items-center gap-[22px]">
+        <div className="flex flex-wrap items-center gap-6">
           <Stamp {...stamp.data} />
           <BlockView block={first} anchor={anchor} className="flex-[1_1_320px] text-[17px] leading-[1.55]" caret={streaming && lastIndex === 0} />
         </div>
@@ -138,7 +138,7 @@ export function Answer({ m, anchor, onAsk, onRetry, busy }: { m: AssistantMessag
       ))}
       {flight && <FlightCard f={flight.data} anchor={anchor} refNumber={flightRef} />}
       {(budget || checklist) && (
-        <div className={`grid gap-3.5 ${budget && checklist ? "md:grid-cols-2" : ""}`}>
+        <div className={`grid gap-4 ${budget && checklist ? "md:grid-cols-2" : ""}`}>
           {budget && <BudgetCard b={budget.data} />}
           {checklist && <Checklist items={checklist.data.items} />}
         </div>
