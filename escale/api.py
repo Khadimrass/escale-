@@ -186,4 +186,5 @@ def spa(path: str):
     index = WEB_DIR / "index.html"
     if not index.exists():
         raise HTTPException(404, "Le site n'est pas compilé (npm run build dans frontend/).")
-    return FileResponse(index)
+    # La page est revérifiée à chaque visite : une nouvelle version se voit tout de suite.
+    return FileResponse(index, headers={"Cache-Control": "no-cache"})
