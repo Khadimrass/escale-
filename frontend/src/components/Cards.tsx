@@ -91,7 +91,7 @@ export function BudgetCard({ b }: { b: BudgetData }) {
             </tr>
           ))}
           <tr>
-            <td className="border-t-2 border-ink py-3.25 text-[15px] font-bold">Total estimé</td>
+            <td className="border-t-2 border-ink py-3.25 text-[15px] font-semibold">Total estimé</td>
             <td className="border-t-2 border-ink py-3.25 text-right font-mono text-[17px] font-semibold whitespace-nowrap">{money(b.total_target, b.currency)}</td>
           </tr>
         </tbody>

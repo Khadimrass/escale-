@@ -89,7 +89,7 @@ function Actions({ m, printable }: { m: AssistantMessage; printable: boolean }) 
     try {
       const r = await api.feedback({ verdict: v, question: m.question, answer: m.text });
       if (!r.ok) throw new Error(String(r.status));
-      setNote(v === "useful" ? "Merci !" : "Merci, l'erreur est signalée.");
+      setNote(v === "useful" ? "Merci, c'est noté" : "Merci, l'erreur est signalée.");
     } catch {
       setVerdict("");
       setNote("Ton avis n'a pas pu être envoyé. Réessaie.");

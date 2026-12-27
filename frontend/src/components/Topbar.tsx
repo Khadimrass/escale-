@@ -25,7 +25,7 @@ export function Topbar({ title, shareText }: { title: string; shareText?: () => 
 
   return (
     <header className="flex flex-wrap items-center gap-3.25 border-b border-[rgba(231,247,242,0.25)] px-5.25 py-3.25 sm:px-8.5">
-      <h1 className="m-0 min-w-0 truncate font-display text-[22px] font-extrabold text-white">{title}</h1>
+      <h1 className="m-0 min-w-0 truncate font-display text-[22px] font-semibold text-white">{title}</h1>
       <span className="rounded-full bg-mint px-3.25 py-1.25 text-[12.5px] font-semibold text-petrol">
         Passeport {iso3(profile.passport)} · Résidence {iso3(profile.residence)}
       </span>

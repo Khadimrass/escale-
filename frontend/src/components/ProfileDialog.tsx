@@ -49,7 +49,7 @@ export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolea
         }}
       >
         <div className="flex items-center gap-3.25">
-          <h2 id="profile-title" className="m-0 flex items-center gap-2 font-display text-2xl font-extrabold">
+          <h2 id="profile-title" className="m-0 flex items-center gap-2 font-display text-2xl font-semibold">
             <Icon name="passport" size={22} /> Ton profil voyageur
           </h2>
           <button type="button" onClick={onClose} aria-label="Fermer" className="act ml-auto flex size-12 flex-none items-center justify-center rounded-xl text-soft hover:bg-mint">

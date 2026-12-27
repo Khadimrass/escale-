@@ -33,7 +33,7 @@ function Evaluation({ e, waiting }: { e?: EvalResult; waiting: boolean }) {
   const ok = e?.available ? e : undefined;
   return (
     <section aria-labelledby="eval-title">
-      <h2 id="eval-title" className="mt-0 mb-1.25 font-display text-[26px] font-extrabold text-white">
+      <h2 id="eval-title" className="mt-0 mb-1.25 font-display text-[26px] font-semibold text-white">
         Évaluation automatique
       </h2>
       <p className="mt-0 mb-3.25 text-[15px] text-on-petrol">
@@ -61,7 +61,7 @@ export default function SourcesPage() {
       <Topbar title="Sources officielles" />
       <div className="mx-auto box-border flex w-full max-w-[1040px] flex-col gap-8.5 px-5.25 pt-8.5 pb-13.75 sm:px-8.5">
         <div className="max-w-[700px]">
-          <h2 className="m-0 font-display text-[34px] leading-[1.05] font-extrabold tracking-[-0.02em] text-white sm:text-[40px]">Ce que sait Escale</h2>
+          <h2 className="m-0 font-display text-[34px] leading-[1.05] font-semibold tracking-[-0.02em] text-white sm:text-[40px]">Ce que sait Escale</h2>
           <p className="mt-3.25 mb-0 text-[17px] leading-[1.55] text-on-petrol">
             Les réponses s'appuient sur ces documents. Chaque semaine, un robot relit les pages officielles : si une phrase clé disparaît, le document passe « à relire ».
             {data?.rules_as_of && ` Règles de transit à jour au ${shortDate(data.rules_as_of)}.`}
