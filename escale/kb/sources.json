@@ -53,11 +53,11 @@
     {
       "id": "es-vta",
       "title": "Ministerio de Asuntos Exteriores : visado de tránsito aeroportuario",
-      "publisher": "Ambassade d'Espagne à New Delhi",
+      "publisher": "Consulat d'Espagne à Édimbourg",
       "country": "Espagne",
       "kind": "Page officielle",
-      "url": "https://exteriores.gob.es/Embajadas/nuevadelhi/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
-      "read_on": "2026-12-11",
+      "url": "https://www.exteriores.gob.es/Consulados/edimburgo/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
+      "read_on": "2026-12-28",
       "check": ["Senegal", "airport transit"]
     },
     {
@@ -67,7 +67,7 @@
       "country": "Espagne",
       "kind": "Page officielle",
       "url": "https://www.exteriores.gob.es/Embajadas/berna/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
-      "read_on": "2026-12-11",
+      "read_on": "2026-12-28",
       "check": ["airport transit"]
     },
     {

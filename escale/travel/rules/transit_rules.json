@@ -165,6 +165,7 @@
      "CM",
      "CU",
      "DJ",
+     "EG",
      "GM",
      "GN",
      "GW",
@@ -174,7 +175,9 @@
      "LR",
      "ML",
      "MR",
+     "NP",
      "PS",
+     "RU",
      "SD",
      "SL",
      "SN",
@@ -188,14 +191,17 @@
     ],
     "complete": true,
     "confidence": "official",
-    "source": "https://exteriores.gob.es/Embajadas/nuevadelhi/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
+    "source": "https://www.exteriores.gob.es/Consulados/edimburgo/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx",
     "uncertain": [
      "BF",
      "CF",
+     "EG",
      "HT",
+     "IN",
      "KE",
      "MR",
-     "PS",
+     "NP",
+     "RU",
      "SD",
      "SN",
      "TD",
@@ -203,7 +209,8 @@
      "TR",
      "UZ"
     ],
-    "uncertain_note": "Ce pays figure sur la liste nationale publiée par l'ambassade d'Espagne à New Delhi, mais pas sur la liste plus ancienne d'autres ambassades d'Espagne : confirme auprès du consulat d'Espagne avant d'acheter."
+    "uncertain_note": "Les ambassades et consulats d'Espagne ne publient pas tous la même liste, et ce pays ne figure que sur certaines : confirme auprès du consulat d'Espagne avant d'acheter.",
+    "uncertain_source": "https://www.exteriores.gob.es/Embajadas/berna/en/ServiciosConsulares/Paginas/Consular/Visado-de-transito-aeroportuario.aspx"
    },
    "BE": {
     "list": [

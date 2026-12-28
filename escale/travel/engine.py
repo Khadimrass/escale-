@@ -260,7 +260,7 @@ def _schengen_airside(profile: Profile, state: str, iata: str, prev_country: str
                         )
                     ),
                     where,
-                    [national["source"]],
+                    [national["source"], national["uncertain_source"]] if uncertain else [national["source"]],
                 )
             )
             return checks
