@@ -1,0 +1,30 @@
+{
+  "documents": {
+    "eu-code-visas": {"title": "Regulation (EC) No 810/2009, Community Code on Visas, Article 3", "publisher": "European Union"},
+    "eu-liste-commune": {"title": "EU common list of nationalities subject to the airport transit visa (Annex 7A)", "publisher": "European Commission"},
+    "fr-vta": {"title": "France-Visas: the airport transit visa", "publisher": "French Ministry for Europe and Foreign Affairs"},
+    "nl-vta": {"title": "NetherlandsWorldwide: transit visa for the Central African Republic, Chad, Mauritania and Senegal", "publisher": "Government of the Netherlands"},
+    "de-vta": {"title": "Auswärtiges Amt: Flughafentransitvisum (FAQ no. 33)", "publisher": "German Federal Foreign Office"},
+    "es-vta": {"title": "Ministerio de Asuntos Exteriores: visado de tránsito aeroportuario", "publisher": "Embassy of Spain in New Delhi"},
+    "es-vta-berne": {"title": "Ministerio de Asuntos Exteriores: airport transit visas (Embassy in Bern)", "publisher": "Embassy of Spain in Bern"},
+    "be-vta": {"title": "Belgian Immigration Office: airport transit visa", "publisher": "FPS Home Affairs, Belgium"},
+    "lu-vta": {"title": "List of nationalities subject to the airport transit visa (Benelux)", "publisher": "VFS Global for the Netherlands"},
+    "gr-vta": {"title": "VisaGuide: who needs a visa for Greece", "publisher": "VisaGuide.World"},
+    "uk-datv": {"title": "UK visa requirements for international carriers", "publisher": "UK Government"},
+    "mg-evisa": {"title": "Madagascar: new e-visa fees (notice from the official portal evisamada-mg.com)", "publisher": "VisasNews"},
+    "mg-budget": {"title": "Le Mag Voyage: the cheapest month to visit Madagascar", "publisher": "Le Mag Voyage"},
+    "et-addis": {"title": "Ethiopian Airlines: stopovers in Addis Ababa", "publisher": "Ethiopian Airlines"},
+    "passport-index": {"title": "Passport Index dataset: entry requirements by nationality", "publisher": "Ilya Ilyankou (open dataset)"},
+    "google-flights": {"title": "Google Flights (through SerpApi): prices and times", "publisher": "Google"},
+    "taux-bce": {"title": "ECB reference exchange rates (Frankfurter API)", "publisher": "European Central Bank"}
+  },
+  "countries": {
+    "UE": "EU", "France": "France", "Pays-Bas": "Netherlands", "Allemagne": "Germany", "Espagne": "Spain", "Belgique": "Belgium", "Luxembourg": "Luxembourg",
+    "Grèce": "Greece", "Royaume-Uni": "United Kingdom", "Madagascar": "Madagascar", "Éthiopie": "Ethiopia", "Monde": "World"
+  },
+  "kinds": {
+    "Règlement": "Regulation", "Liste officielle": "Official list", "Page officielle": "Official page", "Source secondaire": "Secondary source",
+    "Presse spécialisée": "Specialist press", "Repère de budget": "Budget reference", "Compagnie aérienne": "Airline", "Jeu de données": "Dataset",
+    "Prix en direct": "Live prices", "Taux de change": "Exchange rates"
+  }
+}

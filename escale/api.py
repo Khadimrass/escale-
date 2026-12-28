@@ -9,14 +9,15 @@ import time
 from collections import defaultdict, deque
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
-from . import agent
+from . import agent, langue
 from .kb import store
+from .langue import t
 from .travel import datastore as ds
-from .travel.models import DOCUMENT_TAGS, Profile
+from .travel.models import DOCUMENT_TAGS, DOCUMENT_TAGS_EN, Profile
 from .travel.providers import get_provider
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +33,7 @@ RATE_WINDOW = 600
 log = logging.getLogger("escale")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-app = FastAPI(title="Escale", version="1.0")
+app = FastAPI(title="Escale", version="1.0", dependencies=[Depends(langue.choisir)])
 _hits: dict[str, deque] = defaultdict(deque)
 
 
@@ -53,7 +54,7 @@ class ChatRequest(BaseModel):
     def _currency(cls, v):
         v = v.upper()
         if v not in CURRENCIES:
-            raise ValueError(f"Monnaie non prise en charge : {v}")
+            raise ValueError(t(f"Monnaie non prise en charge : {v}", f"Unsupported currency: {v}"))
         return v
 
 
@@ -75,7 +76,10 @@ def _check_rate(ip: str) -> None:
     while q and now - q[0] > RATE_WINDOW:
         q.popleft()
     if len(q) >= RATE_LIMIT:
-        raise HTTPException(429, "Trop de questions d'affilée. Réessaie dans quelques minutes.")
+        raise HTTPException(
+            429,
+            t("Trop de questions d'affilée. Réessaie dans quelques minutes.", "Too many questions in a row. Try again in a few minutes."),
+        )
     q.append(now)
 
 
@@ -94,9 +98,9 @@ def health():
 def options():
     iso3 = json.loads((ds.DATA_DIR / "iso3.json").read_text(encoding="utf-8"))
     countries = sorted(
-        ({"code": c, "iso3": iso3.get(c, c), "name": n} for c, n in ds.countries_fr().items()), key=lambda x: store.fold(x["name"])
+        ({"code": c, "iso3": iso3.get(c, c), "name": n} for c, n in ds.countries().items()), key=lambda x: store.fold(x["name"])
     )
-    return {"countries": countries, "currencies": CURRENCIES, "documents": DOCUMENT_TAGS}
+    return {"countries": countries, "currencies": CURRENCIES, "documents": t(DOCUMENT_TAGS, DOCUMENT_TAGS_EN)}
 
 
 @app.get("/api/airports")

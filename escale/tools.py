@@ -13,6 +13,7 @@ from datetime import date
 from typing import Any
 
 from .kb import store
+from .langue import t
 from .travel import datastore as ds
 from .travel import engine
 from .travel.budget import compute_budget
@@ -52,7 +53,15 @@ class SourceRegistry:
                 meta = src.public()
             else:
                 host = key.split("//")[-1].split("/")[0].removeprefix("www.")
-                meta = {"id": key, "title": host, "publisher": host, "country": "", "kind": "Page web", "url": key, "read_on": None}
+                meta = {
+                    "id": key,
+                    "title": host,
+                    "publisher": host,
+                    "country": "",
+                    "kind": t("Page web", "Web page"),
+                    "url": key,
+                    "read_on": None,
+                }
             self.items[r] = meta
         return self.refs[canonical]
 
@@ -128,7 +137,12 @@ def resolve_airport(value: str) -> str:
                 best = (score, code)
     if best:
         return best[1]
-    raise ToolError(f"Aéroport introuvable : « {value} ». Donne un code IATA à 3 lettres (ex. CDG pour Paris).")
+    raise ToolError(
+        t(
+            f"Aéroport introuvable : « {value} ». Donne un code IATA à 3 lettres (ex. CDG pour Paris).",
+            f'Airport not found: "{value}". Give a 3-letter IATA code (e.g. CDG for Paris).',
+        )
+    )
 
 
 def resolve_country(value: str) -> str:
@@ -136,12 +150,18 @@ def resolve_country(value: str) -> str:
     if len(v) == 2 and v.upper() in ds.countries_fr():
         return v.upper()
     folded = store.fold(v)
-    for code, name in ds.countries_fr().items():
-        if store.fold(name) == folded:
-            return code
+    for names in (ds.countries_fr(), ds.countries_en()):
+        for code, name in names.items():
+            if store.fold(name) == folded:
+                return code
     if len(v) == 3 and ds.airport(v.upper()):
         return ds.airport(v.upper())["country"]
-    raise ToolError(f"Pays introuvable : « {value} ». Donne un code ISO à 2 lettres (ex. MG pour Madagascar).")
+    raise ToolError(
+        t(
+            f"Pays introuvable : « {value} ». Donne un code ISO à 2 lettres (ex. MG pour Madagascar).",
+            f'Country not found: "{value}". Give a 2-letter ISO code (e.g. MG for Madagascar).',
+        )
+    )
 
 
 # --------------------------------------------------------------------------- outils
@@ -166,7 +186,7 @@ def check_route(
     stops = [resolve_airport(e) for e in (escales or [])]
     origin = resolve_airport(origine) if origine else home_airport(profile, home)
     if not destination and not stops:
-        raise ToolError("Donne au moins une escale ou une destination.")
+        raise ToolError(t("Donne au moins une escale ou une destination.", "Give at least one layover or a destination."))
     # Sans destination finale, on vérifie l'escale seule : aller-retour depuis l'aéroport de départ, hors espace Schengen.
     only_transit = not destination
     dest = origin if only_transit else resolve_airport(destination)
@@ -175,15 +195,16 @@ def check_route(
     analysis = engine.analyze(profile, Itinerary(journeys=[Journey(segments=segments)]))
 
     transits = []
-    for t in analysis.journeys[0].transits:
+    for stop in analysis.journeys[0].transits:
         transits.append(
             {
-                "airport": t.airport,
-                "label": t.airport_label,
-                "country": t.country_label,
-                "status": t.status.value,
+                "airport": stop.airport,
+                "label": stop.airport_label,
+                "country": stop.country_label,
+                "status": stop.status.value,
                 "checks": [
-                    {"title": c.title, "status": c.status_label, "detail": c.detail, "sources": reg.refs_for(c.sources)} for c in t.checks
+                    {"title": c.title, "status": c.status_label, "detail": c.detail, "sources": reg.refs_for(c.sources)}
+                    for c in stop.checks
                 ],
             }
         )
@@ -192,7 +213,10 @@ def check_route(
         "passport": ds.country_name(profile.passport),
         "residence": ds.country_name(profile.residence) if profile.residence else None,
         "route": " → ".join(points),
-        "note": "Destination finale non précisée : seule l'escale est vérifiée, pour un vol qui repart hors de l'espace Schengen."
+        "note": t(
+            "Destination finale non précisée : seule l'escale est vérifiée, pour un vol qui repart hors de l'espace Schengen.",
+            "Final destination not given: only the layover is checked, for a flight that leaves the Schengen area again.",
+        )
         if only_transit
         else None,
         "verdict": analysis.verdict,
@@ -209,22 +233,25 @@ def check_route(
         "rules_as_of": analysis.rules_as_of,
     }
     # Tampon affiché dans l'interface : l'escale la plus contraignante, sinon la destination.
-    worst = max(analysis.journeys[0].transits, key=lambda t: list(Status).index(t.status), default=None)
+    worst = max(analysis.journeys[0].transits, key=lambda stop: list(Status).index(stop.status), default=None)
     if only_transit and worst:
-        result["verdict"] = f"Escale : {worst.checks[0].title}" if worst.checks else result["verdict"]
+        result["verdict"] = (
+            t(f"Escale : {worst.checks[0].title}", f"Layover: {worst.checks[0].title}") if worst.checks else result["verdict"]
+        )
     if worst and list(Status).index(worst.status) >= list(Status).index(Status.check):
         stamp_status = worst.status
-        head = {Status.check: "VISA DE TRANSIT À VÉRIFIER", Status.likely: "VISA DE TRANSIT PROBABLE"}.get(
-            worst.status, "VISA DE TRANSIT EXIGÉ"
-        )
-        sub = f"{ds.airport(worst.airport)['city'].upper()} {worst.airport} · PASSEPORT {profile.passport}"
+        head = {
+            Status.check: t("VISA DE TRANSIT À VÉRIFIER", "TRANSIT VISA TO CHECK"),
+            Status.likely: t("VISA DE TRANSIT PROBABLE", "TRANSIT VISA LIKELY"),
+        }.get(worst.status, t("VISA DE TRANSIT EXIGÉ", "TRANSIT VISA REQUIRED"))
+        sub = f"{ds.airport(worst.airport)['city'].upper()} {worst.airport} · {t('PASSEPORT', 'PASSPORT')} {profile.passport}"
     elif stops:
-        stamp_status, head = Status.ok, "PAS DE VISA DE TRANSIT"
-        sub = " · ".join(stops) + f" · PASSEPORT {profile.passport}"
+        stamp_status, head = Status.ok, t("PAS DE VISA DE TRANSIT", "NO TRANSIT VISA")
+        sub = " · ".join(stops) + f" · {t('PASSEPORT', 'PASSPORT')} {profile.passport}"
     else:
         stamp_status = dest_check.status if dest_check else Status.ok
         head = (dest_check.status_label if dest_check else "OK").upper()
-        sub = f"{ds.country_name(ds.airport_country(dest)).upper()} · PASSEPORT {profile.passport}"
+        sub = f"{ds.country_name(ds.airport_country(dest)).upper()} · {t('PASSEPORT', 'PASSPORT')} {profile.passport}"
     result["_widget"] = {"kind": "stamp", "data": {"text": head, "sub": sub, "tone": STAMP_TONE[stamp_status]}}
     return result
 
@@ -232,7 +259,7 @@ def check_route(
 def entry_requirements(profile: Profile, reg: SourceRegistry, pays: str) -> dict:
     """Ce qu'il faut pour entrer dans un pays avec ce passeport."""
     country = resolve_country(pays)
-    c = engine.entry_check(profile, country, ds.country_name(country), "séjour")
+    c = engine.entry_check(profile, country, ds.country_name(country), t("séjour", "stay"))
     out = {"country": ds.country_name(country), "status": c.status_label, "detail": c.detail, "sources": reg.refs_for(c.sources)}
     preset = ds.budget_presets()["destinations"].get(country)
     if preset and preset.get("visa"):
@@ -245,12 +272,15 @@ def search_documents(reg: SourceRegistry, question: str) -> dict:
     """Passages des documents officiels qui répondent à la question."""
     hits = store.search(question, k=4)
     if not hits:
-        return {"passages": [], "note": "Aucun document de la base ne traite de cette question."}
+        return {
+            "passages": [],
+            "note": t("Aucun document de la base ne traite de cette question.", "No document in the base covers this question."),
+        }
     return {
         "passages": [
             {
                 "source": reg.ref(p.source_id),
-                "document": store.sources()[p.source_id].title,
+                "document": store.sources()[p.source_id].public()["title"],
                 "section": p.heading,
                 "text": p.text,
                 "score": s,
@@ -275,9 +305,9 @@ async def search_flights(
     for d in filter(None, [date_aller, date_retour]):
         try:
             if date.fromisoformat(d) < date.today():
-                raise ToolError(f"La date {d} est passée.")
+                raise ToolError(t(f"La date {d} est passée.", f"The date {d} is in the past."))
         except ValueError as e:
-            raise ToolError(f"Date invalide : {d} (format AAAA-MM-JJ).") from e
+            raise ToolError(t(f"Date invalide : {d} (format AAAA-MM-JJ).", f"Invalid date: {d} (format YYYY-MM-DD).")) from e
     req = SearchRequest(
         profile=profile, origin=origin, destination=dest, departure_date=date_aller, return_date=date_retour, currency=currency
     )
@@ -289,7 +319,12 @@ async def search_flights(
     else:
         today = date.today().isoformat()
         if provider.live_prices and _daily.get(today, 0) >= FLIGHT_DAILY_LIMIT:
-            raise ToolError("Limite quotidienne de recherches de vols atteinte (quota gratuit). Réessaie demain.")
+            raise ToolError(
+                t(
+                    "Limite quotidienne de recherches de vols atteinte (quota gratuit). Réessaie demain.",
+                    "Daily limit of flight searches reached (free quota). Try again tomorrow.",
+                )
+            )
         try:
             result = await provider.search(req)
         except ProviderError as e:
@@ -301,14 +336,14 @@ async def search_flights(
     for it in result.itineraries[:12]:
         analysis = engine.analyze(profile, it)
         j = analysis.journeys[0]
-        via = [t.airport for t in j.transits]
+        via = [stop.airport for stop in j.transits]
         serious = (Status.check, Status.likely, Status.required, Status.blocked)
         problems, warnings = [], []
-        for t in j.transits:
-            for c in t.checks:
+        for stop in j.transits:
+            for c in stop.checks:
                 if c.status in serious:
-                    is_visa = "visa" in c.title.lower() or "zone de transit" in c.title.lower()
-                    (problems if is_visa else warnings).append(f"{t.airport_label} : {c.title} ({c.status_label.lower()})")
+                    is_visa = "visa" in c.title.lower() or t("zone de transit", "transit area") in c.title.lower()
+                    (problems if is_visa else warnings).append(f"{stop.airport_label}{t(' : ', ': ')}{c.title} ({c.status_label.lower()})")
         offers.append(
             {
                 "price": it.price,
@@ -320,7 +355,7 @@ async def search_flights(
                 "transit_ok": not problems,
                 "transit_problems": problems,
                 "warnings": warnings,
-                "transit_sources": reg.refs_for(s for t in j.transits for c in t.checks for s in c.sources),
+                "transit_sources": reg.refs_for(s for stop in j.transits for c in stop.checks for s in c.sources),
             }
         )
     ok = [o for o in offers if o["transit_ok"]]
@@ -331,7 +366,11 @@ async def search_flights(
     if provider.name == "demo":
         from .travel.providers.demo import DATA
 
-        observed = f"Exemple réel relevé sur Google Flights le {DATA['observed_on']} ({DATA['routes'][f'{origin}-{dest}']['search']}) : sans clé SerpApi, les dates demandées ne sont pas interrogées."
+        seen = DATA["routes"][f"{origin}-{dest}"]
+        observed = t(
+            f"Exemple réel relevé sur Google Flights le {DATA['observed_on']} ({seen['search']}) : sans clé SerpApi, les dates demandées ne sont pas interrogées.",
+            f"Real example noted on Google Flights on {DATA['observed_on']} ({seen['search_en']}): without a SerpApi key, the requested dates are not searched.",
+        )
     out = {
         "route": f"{origin} → {dest}",
         "dates": {"aller": date_aller, "retour": date_retour},
@@ -401,11 +440,12 @@ async def estimate_budget(
             rates,
         )
     except ValueError as e:
-        raise ToolError(f"{e} Pour {ds.country_name(country)}, je n'ai pas de repère de budget sourcé.") from e
+        name = ds.country_name(country)
+        raise ToolError(
+            f"{e} " + t(f"Pour {name}, je n'ai pas de repère de budget sourcé.", f"I have no sourced budget reference for {name}.")
+        ) from e
     if reg.flight_prices.get(prix_vol) is False:
-        for line in b["lines"]:
-            if line["label"] == "Vol aller-retour":
-                line["label"] = "Vol aller simple"
+        b["lines"][0]["label"] = t("Vol aller simple", "One-way flight")
     b.pop("notes", None)  # remarques sans source précise : le modèle ne doit pas les citer
     refs = reg.refs_for(b["sources"]) + [reg.ref("taux-bce")]
     b["sources"] = refs
@@ -421,7 +461,7 @@ async def convert_currency(reg: SourceRegistry, montant: float, de: str, vers: s
     try:
         value = convert(montant, de.upper(), vers.upper(), rates)
     except KeyError as e:
-        raise ToolError(f"Devise inconnue : {e}") from e
+        raise ToolError(t(f"Devise inconnue : {e}", f"Unknown currency: {e}")) from e
     return {
         "amount": montant,
         "from": de.upper(),
@@ -465,7 +505,7 @@ DECLARATIONS: list[dict] = [
         "description": "Ce qu'il faut pour entrer dans un pays (sans visa, e-visa, visa à l'arrivée, visa requis) avec le passeport de l'utilisateur, et les frais de visa connus.",
         "parameters": {
             "type": "object",
-            "properties": {"pays": {"type": "string", "description": "Pays : code ISO à 2 lettres (MG) ou nom en français."}},
+            "properties": {"pays": {"type": "string", "description": "Pays : code ISO à 2 lettres (MG) ou nom en français ou en anglais."}},
             "required": ["pays"],
         },
     },
@@ -527,23 +567,36 @@ DECLARATIONS: list[dict] = [
 # Libellés affichés dans « Ce que j'ai vérifié ».
 
 
+def _country(value: str) -> str:
+    """Le pays donné par le modèle (code, nom français ou anglais), écrit dans la langue du lecteur."""
+    try:
+        return ds.country_name(resolve_country(value))
+    except ToolError:
+        return value
+
+
 def step_label(name: str, args: dict, profile: Profile) -> str:
     if name == "verifier_trajet":
-        via = ", ".join(args.get("escales") or []) or "vol direct"
+        via = ", ".join(args.get("escales") or []) or t("vol direct", "direct flight")
         dest = args.get("destination")
-        return f"Règles de transit (passeport {ds.country_name(profile.passport)}) : {via}" + (f" → {dest}" if dest else "")
+        return t(
+            f"Règles de transit (passeport {ds.country_name(profile.passport)}) : {via}",
+            f"Transit rules (passport: {ds.country_name(profile.passport)}): {via}",
+        ) + (f" → {dest}" if dest else "")
     if name == "exigences_entree":
-        return f"Conditions d'entrée : {args.get('pays')}"
+        return t("Conditions d'entrée : ", "Entry conditions: ") + _country(args.get("pays") or "")
     if name == "chercher_documents":
-        return f"Textes officiels : « {args.get('question', '')[:70]} »"
+        return t(f"Textes officiels : « {args.get('question', '')[:70]} »", f'Official texts: "{args.get("question", "")[:70]}"')
     if name == "chercher_vols":
-        return f"Vols {args.get('origine')} → {args.get('destination')}, départ le {args.get('date_aller')}"
+        route = f"{args.get('origine')} → {args.get('destination')}"
+        return t(f"Vols {route}, départ le {args.get('date_aller')}", f"Flights {route}, leaving {args.get('date_aller')}")
     if name == "estimer_budget":
-        return f"Budget : {args.get('nuits')} jours, {args.get('pays')}"
+        place = _country(args.get("pays") or "")
+        return t(f"Budget : {args.get('nuits')} jours, {place}", f"Budget: {args.get('nuits')} days, {place}")
     if name == "convertir_devise":
-        return f"Taux de change {args.get('de')} → {args.get('vers')}"
+        return t("Taux de change", "Exchange rate") + f" {args.get('de')} → {args.get('vers')}"
     if name == "liste_avant_depart":
-        return "Liste avant le départ"
+        return t("Liste avant le départ", "List before you leave")
     return name
 
 
@@ -563,4 +616,4 @@ async def run_tool(name: str, args: dict, profile: Profile, currency: str, reg: 
         return await convert_currency(reg, **args)
     if name == "liste_avant_depart":
         return make_checklist(**args)
-    raise ToolError(f"Outil inconnu : {name}")
+    raise ToolError(t(f"Outil inconnu : {name}", f"Unknown tool: {name}"))

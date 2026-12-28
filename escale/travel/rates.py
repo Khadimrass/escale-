@@ -6,6 +6,8 @@ import time
 
 import httpx
 
+from ..langue import t
+
 FRANKFURTER_URL = "https://api.frankfurter.app/latest"
 CACHE_SECONDS = 6 * 3600
 
@@ -42,5 +44,6 @@ def convert(amount: float, src: str, dst: str, rates: dict) -> float:
     src, dst = src.upper(), dst.upper()
     table = rates["rates"]
     if src not in table or dst not in table:
-        raise ValueError(f"Devise non prise en charge : {src if src not in table else dst}")
+        missing = src if src not in table else dst
+        raise ValueError(t(f"Devise non prise en charge : {missing}", f"Unsupported currency: {missing}"))
     return amount / table[src] * table[dst]

@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from ...langue import t
 from .. import datastore as ds
 from ..models import Itinerary, Journey, SearchRequest, Segment
 from .base import ProviderError, ProviderResult
@@ -46,14 +47,14 @@ def build_journey(origin: str, destination: str, offer: dict) -> Journey:
         total = (_utc(arr, destination) - _utc(dep, origin)).total_seconds() / 60
         flying = total - sum(offer["layovers"])
         dists = [_distance_km(a, b) for a, b in legs]
-        t = _utc(dep, origin)
+        now = _utc(dep, origin)
         segments = []
         for k, (a, b) in enumerate(legs):
             dur = timedelta(minutes=round(flying * dists[k] / sum(dists)))
-            seg_arr = t + dur
-            segments.append(Segment(origin=a, destination=b, departure=_local(t, a), arrival=_local(seg_arr, b), carrier=carriers[k]))
+            seg_arr = now + dur
+            segments.append(Segment(origin=a, destination=b, departure=_local(now, a), arrival=_local(seg_arr, b), carrier=carriers[k]))
             if k < len(offer["layovers"]):
-                t = seg_arr + timedelta(minutes=offer["layovers"][k])
+                now = seg_arr + timedelta(minutes=offer["layovers"][k])
         return Journey(segments=segments)
 
     segments = []
@@ -78,7 +79,12 @@ class DemoProvider:
     async def search(self, req: SearchRequest) -> ProviderResult:
         route = DATA["routes"].get(f"{req.origin}-{req.destination}")
         if route is None:
-            raise ProviderError("Sans clé SerpApi, seule la route d’exemple Istanbul → Antananarivo est disponible.")
+            raise ProviderError(
+                t(
+                    "Sans clé SerpApi, seule la route d’exemple Istanbul → Antananarivo est disponible.",
+                    "Without a SerpApi key, only the example route Istanbul → Antananarivo is available.",
+                )
+            )
         out = []
         for offer in route["offers"]:
             out.append(

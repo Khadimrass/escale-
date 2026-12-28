@@ -7,6 +7,8 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field, field_validator
 
+from ..langue import t
+
 DOCUMENT_TAGS = {
     "schengen_visa": "Visa Schengen valide",
     "schengen_residence": "Titre de séjour d'un pays Schengen",
@@ -22,6 +24,23 @@ DOCUMENT_TAGS = {
     "uk_residence": "Titre de séjour britannique (BRP / eVisa)",
     "au_visa": "Visa australien valide",
     "nz_visa": "Visa néo-zélandais valide",
+}
+
+DOCUMENT_TAGS_EN = {
+    "schengen_visa": "Valid Schengen visa",
+    "schengen_residence": "Residence permit from a Schengen country",
+    "eu_residence": "Residence permit from an EU/EEA country",
+    "eu_family": "Family member of an EU/EEA/Swiss citizen",
+    "us_visa": "Valid US visa",
+    "us_residence": "Green card (US residence)",
+    "ca_visa": "Valid Canadian visa",
+    "ca_residence": "Permanent residence in Canada",
+    "jp_visa": "Valid Japanese visa",
+    "jp_residence": "Japanese residence permit",
+    "uk_visa": "Valid UK visa",
+    "uk_residence": "UK residence permit (BRP / eVisa)",
+    "au_visa": "Valid Australian visa",
+    "nz_visa": "Valid New Zealand visa",
 }
 
 
@@ -47,6 +66,20 @@ STATUS_LABEL = {
     Status.blocked: "Bloquant",
 }
 
+STATUS_LABEL_EN = {
+    Status.ok: "OK",
+    Status.info: "Info",
+    Status.action: "To do before you leave",
+    Status.check: "To check",
+    Status.likely: "Probably required",
+    Status.required: "Visa required",
+    Status.blocked: "Blocking",
+}
+
+
+def status_label(status: Status) -> str:
+    return t(STATUS_LABEL, STATUS_LABEL_EN)[status]
+
 
 def worst(statuses) -> Status:
     statuses = list(statuses)
@@ -68,7 +101,7 @@ class Profile(BaseModel):
     def _known_docs(cls, v):
         unknown = [d for d in v if d not in DOCUMENT_TAGS]
         if unknown:
-            raise ValueError(f"Documents inconnus : {unknown}")
+            raise ValueError(t(f"Documents inconnus : {unknown}", f"Unknown documents: {unknown}"))
         return v
 
 

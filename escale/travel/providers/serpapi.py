@@ -11,6 +11,7 @@ from datetime import datetime
 
 import httpx
 
+from ...langue import t
 from ..models import Itinerary, Journey, SearchRequest, Segment
 from .base import PriceInsights, ProviderError, ProviderResult
 
@@ -84,7 +85,7 @@ def parse_insights(data: dict, currency: str) -> PriceInsights | None:
 
 def parse_response(data: dict, currency: str) -> ProviderResult:
     if data.get("error"):
-        raise ProviderError(f"SerpApi : {data['error']}")
+        raise ProviderError(f"SerpApi: {data['error']}")
     options = (data.get("best_flights") or []) + (data.get("other_flights") or [])
     itineraries = [it for it in (option_to_itinerary(o, currency) for o in options) if it is not None]
     itineraries.sort(key=lambda it: it.price or 0)
@@ -98,7 +99,7 @@ class SerpApiProvider:
     def __init__(self, api_key: str | None = None):
         self.api_key = api_key or os.environ.get("SERPAPI_API_KEY")
         if not self.api_key:
-            raise ProviderError("SERPAPI_API_KEY manquant")
+            raise ProviderError(t("SERPAPI_API_KEY manquant", "SERPAPI_API_KEY missing"))
 
     async def search(self, req: SearchRequest) -> ProviderResult:
         currency = req.currency.upper()
@@ -117,9 +118,9 @@ class SerpApiProvider:
         async with httpx.AsyncClient(timeout=90) as client:
             resp = await client.get(API_URL, params=params)
         if resp.status_code == 401:
-            raise ProviderError("Clé SerpApi invalide")
+            raise ProviderError(t("Clé SerpApi invalide", "Invalid SerpApi key"))
         if resp.status_code == 429:
-            raise ProviderError("Quota SerpApi épuisé pour ce mois")
+            raise ProviderError(t("Quota SerpApi épuisé pour ce mois", "SerpApi quota used up for this month"))
         if resp.status_code >= 400:
-            raise ProviderError(f"SerpApi a répondu {resp.status_code}")
+            raise ProviderError(t(f"SerpApi a répondu {resp.status_code}", f"SerpApi answered {resp.status_code}"))
         return parse_response(resp.json(), currency)

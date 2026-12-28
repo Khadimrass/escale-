@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from ..langue import t
 from . import datastore as ds
 from .models import BudgetRequest
 from .rates import convert
@@ -18,29 +19,37 @@ def compute_budget(req: BudgetRequest, rates: dict) -> dict:
     if daily is None and preset:
         daily = preset["daily"][req.style]
         notes.append(
-            f"Budget quotidien « {req.style.replace('_', ' ')} » pour {ds.country_name(req.destination)} : {daily} € par jour (estimation sourcée)."
+            t(
+                f"Budget quotidien « {req.style.replace('_', ' ')} » pour {ds.country_name(req.destination)} : {daily} € par jour (estimation sourcée).",
+                f"Daily budget for {ds.country_name(req.destination)}: €{daily} a day (sourced estimate).",
+            )
         )
     if daily is None:
-        raise ValueError("Pas d'estimation pour cette destination : indique un budget quotidien (en EUR).")
+        raise ValueError(
+            t(
+                "Pas d'estimation pour cette destination : indique un budget quotidien (en EUR).",
+                "No estimate for this destination: give a daily budget (in EUR).",
+            )
+        )
 
     visa = req.visa_fee
     visa_cur = req.visa_currency
     if visa is None:
         if preset and preset.get("visa"):
             visa, visa_cur = preset["visa"][0]["amount"], "EUR"
-            notes.append(f"Visa : {preset['visa'][0]['label']} ({visa} €).")
+            notes.append(t(f"Visa : {preset['visa'][0]['label']} ({visa} €).", f"Visa: {preset['visa'][0]['label']} (€{visa})."))
         else:
             visa = 0.0
 
     lines_eur = [
-        ("Vol aller-retour", convert(req.flight_price, req.flight_currency, "EUR", rates)),
+        (t("Vol aller-retour", "Return flight"), convert(req.flight_price, req.flight_currency, "EUR", rates)),
         ("Visa", convert(visa, visa_cur, "EUR", rates)),
-        (f"Sur place ({req.nights} jours × {daily:g} €)", daily * req.nights),
-        ("Santé, assurance, activités", req.extras),
+        (t(f"Sur place ({req.nights} jours × {daily:g} €)", f"On the ground ({req.nights} days × €{daily:g})"), daily * req.nights),
+        (t("Santé, assurance, activités", "Health, insurance, activities"), req.extras),
     ]
     subtotal = sum(v for _, v in lines_eur)
     margin = subtotal * req.safety_margin_pct / 100
-    lines_eur.append((f"Marge imprévus ({req.safety_margin_pct:g} %)", margin))
+    lines_eur.append((t(f"Marge imprévus ({req.safety_margin_pct:g} %)", f"Safety margin ({req.safety_margin_pct:g}%)"), margin))
     total_eur = subtotal + margin
 
     target = req.target_currency.upper()
@@ -61,5 +70,5 @@ def compute_budget(req: BudgetRequest, rates: dict) -> dict:
         result["monthly_saving_target"] = math.ceil(result["total_target"] / req.months_to_save)
         result["months_to_save"] = req.months_to_save
     if not rates["live"]:
-        notes.append("Taux de change hors ligne (valeurs approximatives).")
+        notes.append(t("Taux de change hors ligne (valeurs approximatives).", "Offline exchange rates (approximate values)."))
     return result

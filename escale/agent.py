@@ -22,6 +22,7 @@ from google.genai import types
 
 from . import tools
 from .citations import CitationStream, strip_citations
+from .langue import courante, t
 from .travel import datastore as ds
 from .travel.models import Profile
 
@@ -48,6 +49,28 @@ Règles :
 8. Quand un visa de transit est exigé, propose de vérifier d'autres escales avec proposer_suivis (2 ou 3 questions courtes, ex. « Vérifier une escale à Addis-Abeba »).
 9. Un document d'un pays ne dit rien des autres pays : n'étends jamais une règle d'un pays à un autre.
 10. N'ajoute aucune condition, aucun chiffre, aucune exception et aucun organisme qui ne figure pas dans les résultats d'outils. Lis tous les passages renvoyés par chercher_documents avant de conclure qu'aucune source ne répond."""
+
+SYSTEM_PROMPT_EN = """You are Escale, a travel assistant that checks visas, layovers, flights and budget. You answer in plain British English, speaking to the user as "you".
+
+User profile:
+- Passport: {passport_name} ({passport})
+- Country of residence: {residence_name}
+- Currency: {currency}
+- Usual departure airport: {home}
+- Today's date: {today}
+
+Rules:
+1. Never state a visa rule, a price or a fee from memory. Call the tools first: verifier_trajet for any layover or destination, chercher_documents to read the official texts, exigences_entree for entry into a country, chercher_vols for prices, estimer_budget for the budget. Write nothing before you have the tool results.
+2. Every sentence that gives a fact ends with the reference of its source exactly as the tools give it: the letter S and a number in square brackets, for example [S1] or [S1, S3]. Never write [1] or [2], never invent a reference and do not write a list of sources at the end: the interface shows it.
+3. If no tool and no document can answer, say so plainly, starting with "I have no official source to answer that.", then say who can answer (embassy, consulate, airline). Do not guess.
+4. If the question is not about travel (visa, transit, flights, budget, formalities), answer in one sentence that you only handle travel questions.
+5. Start with the direct answer: "**Yes.**" or "**No.**" only for a yes/no question, otherwise the figure asked for or the conclusion in one sentence. Then explain in 2 to 4 short paragraphs. No headings. Amounts keep their currency. Do not copy the details of the cards shown by the tools (flight, budget, checklist) into the text: sum them up in one sentence.
+6. The profile (passport, residence) always applies, even if the question does not repeat it. A city means its main airport (Paris = CDG). For a layover question without a final destination, call verifier_trajet with the layover and no destination.
+7. To prepare a trip: search for a return flight (date_retour = date_aller + length of stay; if no date is given, take a week 4 to 6 weeks from now; a single search), check entry into the country, work out the budget with the price of the cheapest flight without a transit visa, then call liste_avant_depart.
+8. When a transit visa is required, suggest checking other layovers with proposer_suivis (2 or 3 short questions, e.g. "Check a layover in Addis Ababa").
+9. A document about one country says nothing about others: never extend a rule from one country to another.
+10. Add no condition, figure, exception or organisation that is not in the tool results. Read every passage returned by chercher_documents before concluding that no source answers.
+11. Everything the user will read is in English, including the questions of proposer_suivis, the steps of liste_avant_depart and the question of chercher_documents. The passages of the documents are in French: give their meaning in English, without quoting the French. The airport transit visa is written ATV, not VTA."""
 
 FOLLOWUPS_DECLARATION = {
     "name": "proposer_suivis",
@@ -103,7 +126,12 @@ class GeminiLLM:
 
         key = api_key or os.environ.get("GEMINI_API_KEY")
         if not key:
-            raise LLMError("La clé Gemini n'est pas configurée sur le serveur (GEMINI_API_KEY).")
+            raise LLMError(
+                t(
+                    "La clé Gemini n'est pas configurée sur le serveur (GEMINI_API_KEY).",
+                    "The Gemini key is not set up on the server (GEMINI_API_KEY).",
+                )
+            )
         self.client = genai.Client(api_key=key)
         env_models = [m.strip() for m in os.environ.get("GEMINI_MODELS", "").split(",") if m.strip()]
         self.models = models or env_models or []
@@ -138,9 +166,13 @@ class GeminiLLM:
             try:
                 self.models = (await self._discover())[:6]
             except errors.APIError as e:
-                raise LLMError(f"Impossible de lister les modèles Gemini ({e.code}).") from e
+                raise LLMError(
+                    t(f"Impossible de lister les modèles Gemini ({e.code}).", f"The Gemini models could not be listed ({e.code}).")
+                ) from e
             if not self.models:
-                raise LLMError("Aucun modèle Gemini Flash n'est disponible pour cette clé.")
+                raise LLMError(
+                    t("Aucun modèle Gemini Flash n'est disponible pour cette clé.", "No Gemini Flash model is available for this key.")
+                )
         last_error: Exception | None = None
         attempts = [m for m in self.models for _ in range(2)]  # chaque modèle : un essai puis un nouvel essai après une pause
         for i, model in enumerate(attempts):
@@ -176,18 +208,31 @@ class GeminiLLM:
                     attempts[i + 1] = ""  # modèle introuvable : inutile de réessayer
 
         if isinstance(last_error, errors.APIError) and last_error.code == 429:
-            raise LLMError("Le quota gratuit de Gemini est atteint pour le moment. Réessaie dans une minute.") from last_error
+            raise LLMError(
+                t(
+                    "Le quota gratuit de Gemini est atteint pour le moment. Réessaie dans une minute.",
+                    "Gemini's free quota is used up for now. Try again in a minute.",
+                )
+            ) from last_error
         detail = getattr(last_error, "message", None) or str(last_error)
         if isinstance(last_error, errors.APIError) and last_error.code in (400, 401, 403) and "API key" in (detail or ""):
-            raise LLMError("La clé Gemini configurée sur le serveur est refusée par Google.") from last_error
-        raise LLMError(f"Gemini n'a pas pu répondre ({getattr(last_error, 'code', '?')} : {detail[:200]}).") from last_error
+            raise LLMError(
+                t(
+                    "La clé Gemini configurée sur le serveur est refusée par Google.",
+                    "The Gemini key set up on the server is refused by Google.",
+                )
+            ) from last_error
+        code = getattr(last_error, "code", "?")
+        raise LLMError(
+            t(f"Gemini n'a pas pu répondre ({code} : {detail[:200]}).", f"Gemini could not answer ({code}: {detail[:200]}).")
+        ) from last_error
 
 
 def system_prompt(profile: Profile, currency: str, home: str) -> str:
-    return SYSTEM_PROMPT.format(
+    return t(SYSTEM_PROMPT, SYSTEM_PROMPT_EN).format(
         passport_name=ds.country_name(profile.passport),
         passport=profile.passport,
-        residence_name=ds.country_name(profile.residence) if profile.residence else "non indiqué",
+        residence_name=ds.country_name(profile.residence) if profile.residence else t("non indiqué", "not given"),
         currency=currency,
         home=f"{ds.airport(home)['city']} ({home})" if ds.airport(home) else home,
         today=date.today().isoformat(),
@@ -204,21 +249,31 @@ def history_contents(history: list[dict]) -> list[types.Content]:
     return out
 
 
+def _amount(value: float, currency: str) -> str:
+    n = f"{value:,.0f}"
+    return f"{n if courante() == 'en' else n.replace(',', ' ')} {currency}"
+
+
 def _summary(name: str, result: dict) -> str:
     if name == "verifier_trajet":
         return result.get("verdict", "")
     if name == "chercher_documents":
         n = len(result.get("passages", []))
-        return f"{n} passage{'s' if n > 1 else ''} trouvé{'s' if n > 1 else ''}" if n else "Aucun document ne traite de ce point"
+        s = "s" if n > 1 else ""
+        return (
+            t(f"{n} passage{s} trouvé{s}", f"{n} passage{s} found")
+            if n
+            else t("Aucun document ne traite de ce point", "No document covers this point")
+        )
     if name == "chercher_vols":
         c = result.get("cheapest_without_transit_visa") or result.get("cheapest")
-        return f"Le moins cher : {c['price']:,.0f} {c['currency']}".replace(",", " ") if c else "Aucun vol trouvé"
+        return t("Le moins cher : ", "Cheapest: ") + _amount(c["price"], c["currency"]) if c else t("Aucun vol trouvé", "No flight found")
     if name == "estimer_budget":
-        return f"Total : {result['total_target']:,.0f} {result['currency']}".replace(",", " ")
+        return t("Total : ", "Total: ") + _amount(result["total_target"], result["currency"])
     if name == "exigences_entree":
         return result.get("detail", "")
     if name == "liste_avant_depart":
-        return f"{len(result.get('items', []))} étapes"
+        return f"{len(result.get('items', []))} " + t("étapes", "steps")
     return ""
 
 
@@ -287,7 +342,7 @@ async def run(
                 if call.name == "proposer_suivis":
                     questions = [q for q in args.get("questions", []) if isinstance(q, str) and q.strip()][:3]
                     yield {"type": "widget", "kind": "followups", "data": {"questions": questions}}
-                    responses.append(types.Part.from_function_response(name=call.name, response={"result": "affiché"}))
+                    responses.append(types.Part.from_function_response(name=call.name, response={"result": t("affiché", "shown")}))
                     continue
                 yield {"type": "step", "id": sid, "label": tools.step_label(call.name, args, profile), "status": "running"}
                 try:
@@ -309,17 +364,30 @@ async def run(
                     yield {"type": "step", "id": sid, "status": "done", "summary": _summary(call.name, result)}
                     payload = {"result": result}
                 except (tools.ToolError, TypeError, ValueError) as e:
-                    msg = str(e) if isinstance(e, tools.ToolError) else f"Paramètres invalides pour {call.name}."
+                    msg = (
+                        str(e)
+                        if isinstance(e, tools.ToolError)
+                        else t(f"Paramètres invalides pour {call.name}.", f"Invalid parameters for {call.name}.")
+                    )
                     yield {"type": "step", "id": sid, "status": "error", "summary": msg}
                     payload = {"error": msg}
                 except TimeoutError:
-                    msg = "Le service n'a pas répondu à temps."
+                    msg = t("Le service n'a pas répondu à temps.", "The service did not answer in time.")
                     yield {"type": "step", "id": sid, "status": "error", "summary": msg}
                     payload = {"error": msg}
                 responses.append(types.Part.from_function_response(name=call.name, response=payload))
             contents.append(types.Content(role="user", parts=responses))
         else:
-            yield {"type": "text", "delta": cites.feed("\n\nJe me suis arrêté là : la question demandait trop d'étapes.")}
+            yield {
+                "type": "text",
+                "delta": cites.feed(
+                    "\n\n"
+                    + t(
+                        "Je me suis arrêté là : la question demandait trop d'étapes.",
+                        "I stopped there: the question needed too many steps.",
+                    )
+                ),
+            }
 
         rest = cites.flush()
         if rest:
@@ -328,7 +396,10 @@ async def run(
         if checklist_shown:
             cites.text = drop_trailing_list(cites.text)
         if not cites.text.strip():
-            empty = "Je n'ai pas pu formuler de réponse. Reformule ta question ou réessaie."
+            empty = t(
+                "Je n'ai pas pu formuler de réponse. Reformule ta question ou réessaie.",
+                "I could not write an answer. Rephrase your question or try again.",
+            )
             cites.text = empty
             yield {"type": "text", "delta": empty}
         sources = [{"n": i + 1, "ref": r, **reg.items[r]} for i, r in enumerate(cites.order)]

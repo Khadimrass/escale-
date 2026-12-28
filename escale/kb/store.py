@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from ..langue import courante
+
 KB_DIR = Path(__file__).resolve().parent
 DOCS_DIR = KB_DIR / "docs"
 
@@ -76,6 +78,11 @@ def tokenize(text: str, expand: bool = False) -> list[str]:
     return out
 
 
+@lru_cache(maxsize=1)
+def _english() -> dict:
+    return json.loads((KB_DIR / "sources.en.json").read_text(encoding="utf-8"))
+
+
 @dataclass(frozen=True)
 class Source:
     id: str
@@ -88,7 +95,7 @@ class Source:
     check: tuple[str, ...] = ()
 
     def public(self) -> dict:
-        return {
+        out = {
             "id": self.id,
             "title": self.title,
             "publisher": self.publisher,
@@ -97,6 +104,10 @@ class Source:
             "url": self.url,
             "read_on": self.read_on,
         }
+        if courante() == "en":
+            en = _english()
+            out |= {**en["documents"][self.id], "country": en["countries"][self.country], "kind": en["kinds"][self.kind]}
+        return out
 
 
 @dataclass(frozen=True)
@@ -162,6 +173,10 @@ def _index() -> BM25:
 
 def search(query: str, k: int = 4, min_score: float = 2.0) -> list[tuple[Passage, float]]:
     """Les k passages les plus pertinents. Sous `min_score`, on considère qu'aucun passage ne répond."""
+    if courante() == "en":
+        from .anglais import en_francais
+
+        query = en_francais(query)
     words = tokenize(query)
     if not words:
         return []

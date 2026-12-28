@@ -4,6 +4,7 @@
   "routes": {
     "IST-TNR": {
       "search": "Départ mi-avril 2027, retour une semaine plus tard",
+      "search_en": "leaving mid-April 2027, back a week later",
       "currency": "TRY",
       "offers": [
         {"price": 39193, "dep": "2027-04-12T10:30", "arr": "2027-04-13T02:25", "via": ["ATH", "ADD"], "layovers": [null, null], "carriers": ["A3", "ET", "ET"]},
