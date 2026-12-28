@@ -122,3 +122,14 @@ def test_one_way_flight_is_labelled_as_such_in_budget():
     price = r["cheapest"]["price"]
     b = asyncio.run(tools.estimate_budget(SN, reg, "TRY", "MG", 7, prix_vol=price, devise_vol="TRY"))
     assert b["lines"][0]["label"] == "Vol aller simple"
+
+
+def test_spanish_consulates_publish_different_lists():
+    def madrid(passport):
+        return tools.check_route(Profile(passport=passport), tools.SourceRegistry(), destination="TNR", escales=["MAD"])["transits"][0]
+
+    for passport in ("SN", "EG", "NP", "RU", "IN"):  # sur une partie des listes seulement
+        assert madrid(passport)["status"] == "likely", passport
+        assert len(madrid(passport)["checks"][0]["sources"]) == 2
+    assert madrid("CI")["status"] == "required"
+    assert madrid("GA")["status"] == "ok"
