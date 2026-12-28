@@ -1,10 +1,12 @@
 # Escale : assistant IA de voyage
 
+**Français** | [English](README.en.md)
+
 Escale répond aux questions de voyage d'un passeport « difficile » : faut-il un visa de transit pour cette escale, combien coûte le visa du pays d'arrivée, quel est le vol le moins cher **sans** visa de transit, combien coûtera le voyage. Chaque réponse cite ses sources officielles. Sans source, l'assistant le dit au lieu d'inventer.
 
 Le projet est né d'un cas réel : un passeport sénégalais, un titre de séjour turc, et un voyage Istanbul → Antananarivo. L'escale à Paris ou à Amsterdam exige un visa de transit. L'escale à Addis-Abeba n'en exige pas.
 
-**En ligne : https://escale-yyz2.onrender.com** (offre gratuite de Render : le premier chargement peut prendre une minute.)
+**En ligne, en français et en anglais : https://escale-yyz2.onrender.com** (offre gratuite de Render : le premier chargement peut prendre une minute.)
 
 ![Une semaine à Madagascar : vol sans visa de transit, budget et liste avant le départ](docs/plan.png)
 
@@ -36,6 +38,13 @@ Les captures montrent de vraies réponses du site en ligne (Gemini 3.5 Flash-Lit
   - les réponses sourcées ;
   - les refus justifiés.
 - **Sources surveillées.** Chaque semaine, un workflow relit les pages officielles. Si une phrase clé disparaît, le document passe « à relire ».
+
+## Deux langues
+
+- Chaque texte est écrit en français et en anglais côte à côte, là où il sert (`t("français", "English")`), sur le site comme sur le serveur. L'API répond en anglais avec `?langue=en`.
+- Les règles de transit ne sont écrites qu'une fois : en anglais, seuls leurs textes sont remplacés (`rules/en.json`). Les tests vérifient que les deux langues donnent les mêmes décisions.
+- Les passages officiels restent en français. Une question en anglais est traduite mot à mot avant la recherche (`kb/anglais.py`), puis Gemini répond en anglais.
+- L'évaluation automatique pose ses questions en français : elle ne mesure pas encore les réponses en anglais.
 
 ## Architecture
 
@@ -95,9 +104,9 @@ Le workflow **Évaluation** lance le banc de questions avec le secret `GEMINI_AP
 
 ## Ajouter une source
 
-1. Ajouter le document dans `escale/kb/sources.json`, avec son URL, sa date de lecture et ses phrases clés à surveiller.
+1. Ajouter le document dans `escale/kb/sources.json`, avec son URL, sa date de lecture et ses phrases clés à surveiller, et son titre anglais dans `sources.en.json`.
 2. Écrire ses passages dans `escale/kb/docs/<id>.md`, une section `## …` par passage.
-3. Si c'est une règle de transit, la reporter dans `escale/travel/rules/transit_rules.json`.
+3. Si c'est une règle de transit, la reporter dans `escale/travel/rules/transit_rules.json`, et traduire son texte dans `en.json` (un test le vérifie).
 
 ## Déploiement
 
