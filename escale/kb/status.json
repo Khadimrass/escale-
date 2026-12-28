@@ -21,16 +21,17 @@
    "checked_on": "2026-12-28"
   },
   "de-vta": {
+   "status": "ok",
+   "checked_on": "2026-12-28"
+  },
+  "es-vta": {
    "status": "unreachable",
    "detail": "HTTPStatusError",
    "checked_on": "2026-12-28"
   },
-  "es-vta": {
-   "status": "ok",
-   "checked_on": "2026-12-28"
-  },
   "es-vta-berne": {
-   "status": "ok",
+   "status": "unreachable",
+   "detail": "HTTPStatusError",
    "checked_on": "2026-12-28"
   },
   "be-vta": {
