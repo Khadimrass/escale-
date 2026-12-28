@@ -6,6 +6,7 @@ import { Topbar } from "../components/Topbar";
 import { plainText } from "../lib/markdown";
 import { useStore } from "../lib/storeContext";
 import { NotFound } from "./NotFound";
+import { t } from "../lib/langue";
 
 export function ConversationPage() {
   const { id = "" } = useParams();
@@ -27,7 +28,7 @@ export function ConversationPage() {
 
   const shareText = () =>
     conv.messages
-      .map((m) => (m.role === "user" ? `Question : ${m.text}` : `Escale : ${plainText(m.text)}\n${m.sources.map((s) => `[${s.n}] ${s.url}`).join("\n")}`))
+      .map((m) => (m.role === "user" ? `${t("Question : ", "Question: ")}${m.text}` : `${t("Escale : ", "Escale: ")}${plainText(m.text)}\n${m.sources.map((s) => `[${s.n}] ${s.url}`).join("\n")}`))
       .join("\n\n");
 
   return (
@@ -53,7 +54,7 @@ export function ConversationPage() {
         <div ref={endRef} />
       </div>
       <div className="sticky bottom-0 bg-petrol px-5.25 pt-2 pb-5.25 sm:px-8.5">
-        <Composer onSend={(q) => void ask(conv.id, q)} onStop={() => stop(conv.id)} busy={busy} placeholder="Pose une autre question…" />
+        <Composer onSend={(q) => void ask(conv.id, q)} onStop={() => stop(conv.id)} busy={busy} placeholder={t("Pose une autre question…", "Ask another question…")} />
       </div>
     </>
   );

@@ -4,6 +4,7 @@ import { DEFAULT_PROFILE, historyOf, reducer, restore } from "./chatState";
 import { load, save } from "./storage";
 import { StoreContext } from "./storeContext";
 import type { Profile } from "./types";
+import { t } from "./langue";
 
 const CONV_KEY = "escale.conversations";
 const PROFILE_KEY = "escale.profile";
@@ -46,7 +47,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await streamChat(chatBody(question, profile, history), (event) => dispatch({ type: "event", id, event }), controller.signal);
       } catch (e) {
         const aborted = e instanceof DOMException && e.name === "AbortError";
-        dispatch({ type: "fail", id, message: aborted ? "Réponse arrêtée." : e instanceof Error ? e.message : "Erreur réseau." });
+        dispatch({ type: "fail", id, message: aborted ? t("Réponse arrêtée.", "Answer stopped.") : e instanceof Error ? e.message : t("Erreur réseau.", "Network error.") });
       } finally {
         controllers.current.delete(id);
       }

@@ -2,11 +2,12 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { type Toast, ToastContext } from "../lib/toastContext";
 import { DrawnCheck } from "./ActionButton";
 import { Icon } from "./Icon";
+import { t } from "../lib/langue";
 
 /** Petit message en haut de l'écran : confirme une action, avec « Annuler » quand c'est possible. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null);
-  const show = useCallback((t: Toast) => setToast({ ...t, id: Date.now() }), []);
+  const show = useCallback((next: Toast) => setToast({ ...next, id: Date.now() }), []);
 
   useEffect(() => {
     if (!toast) return;
@@ -33,7 +34,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   setToast(null);
                 }}
               >
-                Annuler
+                {t("Annuler", "Undo")}
               </button>
             )}
           </div>

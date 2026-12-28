@@ -1,4 +1,5 @@
 import type { ChatEvent, Profile } from "./types";
+import { langue, t } from "./langue";
 
 export class ApiError extends Error {
   status: number;
@@ -8,9 +9,12 @@ export class ApiError extends Error {
   }
 }
 
+/** L'API répond en français, ou en anglais avec ?langue=en. */
+const inLanguage = (url: string) => (langue() === "en" ? `${url}${url.includes("?") ? "&" : "?"}langue=en` : url);
+
 async function getJson<T>(url: string): Promise<T> {
-  const r = await fetch(url);
-  if (!r.ok) throw new ApiError(r.status, `Erreur ${r.status}`);
+  const r = await fetch(inLanguage(url));
+  if (!r.ok) throw new ApiError(r.status, t(`Erreur ${r.status}`, `Error ${r.status}`));
   return (await r.json()) as T;
 }
 
@@ -82,9 +86,9 @@ export function chatBody(question: string, profile: Profile, history: ChatBody["
 }
 
 export async function streamChat(body: ChatBody, onEvent: (e: ChatEvent) => void, signal?: AbortSignal) {
-  const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+  const r = await fetch(inLanguage("/api/chat"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   if (!r.ok || !r.body) {
-    let message = `Le serveur a répondu ${r.status}.`;
+    let message = t(`Le serveur a répondu ${r.status}.`, `The server answered ${r.status}.`);
     try {
       const j = await r.json();
       if (typeof j.detail === "string") message = j.detail;

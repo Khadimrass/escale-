@@ -4,12 +4,13 @@ import { Composer } from "../components/Composer";
 import { morph } from "../lib/morph";
 import { newId, useStore } from "../lib/storeContext";
 import { useIso3 } from "../lib/useOptions";
+import { t } from "../lib/langue";
 
-const SUGGESTIONS = [
-  { tag: "Visa et transit", q: "Ai-je besoin d'un visa de transit pour une escale à Paris ?" },
-  { tag: "Itinéraire et budget", q: "Prépare une semaine à Madagascar depuis Istanbul, petit budget." },
-  { tag: "Escales", q: "Quelles escales européennes éviter avec mon passeport ?" },
-  { tag: "Visa sur place", q: "Combien coûte l'e-visa pour Madagascar ?" },
+const suggestions = () => [
+  { tag: t("Visa et transit", "Visa and transit"), q: t("Ai-je besoin d'un visa de transit pour une escale à Paris ?", "Do I need a transit visa for a layover in Paris?") },
+  { tag: t("Itinéraire et budget", "Itinerary and budget"), q: t("Prépare une semaine à Madagascar depuis Istanbul, petit budget.", "Plan a week in Madagascar from Istanbul, on a small budget.") },
+  { tag: t("Escales", "Layovers"), q: t("Quelles escales européennes éviter avec mon passeport ?", "Which European layovers should I avoid with my passport?") },
+  { tag: t("Visa sur place", "Destination visa"), q: t("Combien coûte l'e-visa pour Madagascar ?", "How much does the e-visa for Madagascar cost?") },
 ];
 
 export function Home() {
@@ -36,17 +37,17 @@ export function Home() {
         <div className="mx-auto grid w-full max-w-[988px] items-center gap-8.5 lg:grid-cols-[minmax(0,21fr)_minmax(0,21fr)] lg:gap-13.75">
           <div className="text-white">
             <p className="m-0 font-mono text-[14px] text-mint">
-              P&lt;{iso3(profile.passport)}, résident {iso3(profile.residence)}
+              P&lt;{iso3(profile.passport)}, {t("résident", "resident")} {iso3(profile.residence)}
             </p>
-            <h1 className="masked mt-3.25 mb-0 font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.02em] sm:text-[52px]">Où veux-tu aller&nbsp;?</h1>
+            <h1 className="masked mt-3.25 mb-0 font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.02em] sm:text-[52px]">{t("Où veux-tu aller ?", "Where do you want to go?")}</h1>
             <p className="mt-3.25 mb-0 max-w-[30em] text-[17px] leading-[1.55] text-mint-lt">
-              Je vérifie les visas et les escales pour ton passeport, je cherche les vols et je calcule le budget. Chaque réponse cite ses sources officielles.
+              {t("Je vérifie les visas et les escales pour ton passeport, je cherche les vols et je calcule le budget. Chaque réponse cite ses sources officielles.", "I check visas and layovers for your passport, search for flights and work out the budget. Every answer cites its official sources.")}
             </p>
           </div>
           <Example />
         </div>
         <ul className="m-0 mx-auto w-full max-w-[988px] list-none border-b border-white/16 p-0">
-          {SUGGESTIONS.map((s) => (
+          {suggestions().map((s) => (
             <li key={s.q} className="border-t border-white/16">
               <button
                 type="button"
@@ -73,14 +74,14 @@ function Example() {
     <figure className="relative m-0 overflow-hidden rounded-2xl bg-mint-lt p-5.25 text-ink sm:p-8.5">
       <Guilloche opacity={0.06} />
       <div className="relative flex flex-col gap-3.25">
-        <figcaption className="text-[14px] text-soft">Exemple, avec un passeport sénégalais</figcaption>
-        <p className="m-0 text-[17px] font-semibold">Une escale à Paris&nbsp;?</p>
+        <figcaption className="text-[14px] text-soft">{t("Exemple, avec un passeport sénégalais", "Example, with a Senegalese passport")}</figcaption>
+        <p className="m-0 text-[17px] font-semibold">{t("Une escale à Paris ?", "A layover in Paris?")}</p>
         <div className="py-2">
-          <Stamp text="VISA DE TRANSIT EXIGÉ" sub="PARIS CDG · PASSEPORT SEN" tone="visa" />
+          <Stamp text={t("VISA DE TRANSIT EXIGÉ", "TRANSIT VISA REQUIRED")} sub={t("PARIS CDG · PASSEPORT SEN", "PARIS CDG · PASSPORT SEN")} tone="visa" />
         </div>
-        <p className="m-0 text-[16px] leading-[1.55]">Il te faut un visa de transit aéroportuaire, même sans sortir de l'aéroport, sauf dispense : visa américain valide, titre de séjour Schengen…</p>
+        <p className="m-0 text-[16px] leading-[1.55]">{t("Il te faut un visa de transit aéroportuaire, même sans sortir de l'aéroport, sauf dispense : visa américain valide, titre de séjour Schengen…", "You need an airport transit visa, even without leaving the airport, unless you are exempt: valid US visa, Schengen residence permit…")}</p>
         <p className="m-0 border-t border-ink/12 pt-3.25 text-[14px] text-soft">
-          <span className="mr-2 rounded bg-mint px-1.25 font-mono text-[12px] text-ink">1</span>France-Visas, page officielle
+          <span className="mr-2 rounded bg-mint px-1.25 font-mono text-[12px] text-ink">1</span>{t("France-Visas, page officielle", "France-Visas, official page")}
         </p>
       </div>
     </figure>

@@ -1,5 +1,6 @@
 import { titleFrom } from "./format";
 import type { AssistantMessage, ChatEvent, Conversation, Profile } from "./types";
+import { t } from "./langue";
 
 export const DEFAULT_PROFILE: Profile = { passport: "SN", residence: "TR", currency: "TRY", home: "IST", documents: [] };
 
@@ -68,7 +69,7 @@ export function reducer(state: State, a: Action): State {
 }
 
 /** Une réponse restée « en cours » (page rechargée, conversation supprimée) ne reprendra pas : on la marque interrompue. */
-const interrupted = (c: Conversation) => updateLast(c, (m) => (m.status === "streaming" ? { ...m, status: "error", error: "Réponse interrompue." } : m));
+const interrupted = (c: Conversation) => updateLast(c, (m) => (m.status === "streaming" ? { ...m, status: "error", error: t("Réponse interrompue.", "Answer interrupted.") } : m));
 
 export function restore(raw: string | null): State {
   try {

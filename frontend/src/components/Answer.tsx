@@ -9,6 +9,7 @@ import { ActionButton, DrawnCheck } from "./ActionButton";
 import { BudgetCard, Checklist, FlightCard, Followups } from "./Cards";
 import { Icon, Spinner } from "./Icon";
 import { BlockView } from "./Markdown";
+import { t } from "../lib/langue";
 
 function find<K extends Widget["kind"]>(widgets: Widget[], kind: K) {
   return widgets.find((w) => w.kind === kind) as Extract<Widget, { kind: K }> | undefined;
@@ -21,7 +22,7 @@ function Trace({ steps, streaming }: { steps: Step[]; streaming: boolean }) {
     <details open className="rounded-[14px] bg-mint px-5.25 py-3.25">
       <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-soft">
         <Icon name="tool" size={16} />
-        {streaming && done < steps.length ? `Je vérifie… ${done}/${steps.length}` : `Ce que j'ai vérifié · ${steps.length} étape${steps.length > 1 ? "s" : ""}`}
+        {streaming && done < steps.length ? t(`Je vérifie… ${done}/${steps.length}`, `Checking… ${done}/${steps.length}`) : t(`Ce que j'ai vérifié · ${steps.length} étape${steps.length > 1 ? "s" : ""}`, `What I checked · ${steps.length} step${steps.length > 1 ? "s" : ""}`)}
       </summary>
       <ul className="mt-3.25 mb-0 flex list-none flex-col gap-2 p-0 text-sm text-ink" aria-live="polite">
         {steps.map((s) => (
@@ -57,7 +58,7 @@ function SourceList({ sources, anchor }: { sources: Source[]; anchor: string }) 
                 </a>
                 <span className="block text-[13px] text-soft">
                   {host} · {s.kind}
-                  {s.read_on ? ` · lu le ${shortDate(s.read_on)}` : ""}
+                  {s.read_on ? t(` · lu le ${shortDate(s.read_on)}`, ` · read on ${shortDate(s.read_on)}`) : ""}
                 </span>
               </span>
             </li>
@@ -75,12 +76,12 @@ function Actions({ m, printable }: { m: AssistantMessage; printable: boolean }) 
   const btn = "act inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-card px-3.25 text-sm font-semibold text-ink hover:border-ink";
 
   const copy = async () => {
-    const refs = m.sources.map((s) => `[${s.n}] ${s.title} : ${s.url}`).join("\n");
+    const refs = m.sources.map((s) => `[${s.n}] ${s.title}${t(" : ", ": ")}${s.url}`).join("\n");
     try {
-      await run(() => navigator.clipboard.writeText(`${plainText(m.text)}\n\nSources :\n${refs}`));
-      setNote("Réponse copiée.");
+      await run(() => navigator.clipboard.writeText(`${plainText(m.text)}\n\nSources${t(" :", ":")}\n${refs}`));
+      setNote(t("Réponse copiée.", "Answer copied."));
     } catch {
-      setNote("La copie n'a pas marché.");
+      setNote(t("La copie n'a pas marché.", "Copying did not work."));
     }
   };
 
@@ -89,27 +90,27 @@ function Actions({ m, printable }: { m: AssistantMessage; printable: boolean }) 
     try {
       const r = await api.feedback({ verdict: v, question: m.question, answer: m.text });
       if (!r.ok) throw new Error(String(r.status));
-      setNote(v === "useful" ? "Merci, c'est noté" : "Merci, l'erreur est signalée.");
+      setNote(v === "useful" ? t("Merci, c'est noté", "Thank you, noted") : t("Merci, l'erreur est signalée.", "Thank you, the error is reported."));
     } catch {
       setVerdict("");
-      setNote("Ton avis n'a pas pu être envoyé. Réessaie.");
+      setNote(t("Ton avis n'a pas pu être envoyé. Réessaie.", "Your feedback could not be sent. Try again."));
     }
   };
 
   return (
     <div className="no-print flex flex-wrap items-center gap-2">
-      <ActionButton type="button" phase={phase} busy="Copie…" done="Copié" className={btn} title="Copier la réponse" onClick={() => void copy()}>
-        <Icon name="copy" size={18} /> Copier
+      <ActionButton type="button" phase={phase} busy={t("Copie…", "Copying…")} done={t("Copié", "Copied")} className={btn} title={t("Copier la réponse", "Copy the answer")} onClick={() => void copy()}>
+        <Icon name="copy" size={18} /> {t("Copier", "Copy")}
       </ActionButton>
-      <button type="button" className={`${btn} ${verdict === "useful" ? "is-done" : ""}`} aria-label="Réponse utile" aria-pressed={verdict === "useful"} onClick={() => void send("useful")}>
-        <DrawnCheck /> Utile
+      <button type="button" className={`${btn} ${verdict === "useful" ? "is-done" : ""}`} aria-label={t("Réponse utile", "Useful answer")} aria-pressed={verdict === "useful"} onClick={() => void send("useful")}>
+        <DrawnCheck /> {t("Utile", "Useful")}
       </button>
-      <button type="button" className={`${btn} aria-pressed:border-violet aria-pressed:text-violet`} aria-label="Signaler une erreur" aria-pressed={verdict === "error"} onClick={() => void send("error")}>
-        <Icon name="alert" size={18} /> Erreur
+      <button type="button" className={`${btn} aria-pressed:border-violet aria-pressed:text-violet`} aria-label={t("Signaler une erreur", "Report an error")} aria-pressed={verdict === "error"} onClick={() => void send("error")}>
+        <Icon name="alert" size={18} /> {t("Erreur", "Error")}
       </button>
       {printable && (
         <button type="button" onClick={() => window.print()} className={btn}>
-          <Icon name="print" size={18} /> Exporter en PDF
+          <Icon name="print" size={18} /> {t("Exporter en PDF", "Export to PDF")}
         </button>
       )}
       <span className="text-[13px] text-soft" aria-live="polite">
@@ -132,12 +133,12 @@ export function Answer({ m, anchor, onAsk, onRetry, busy }: { m: AssistantMessag
   const lastIndex = blocks.length - 1;
 
   return (
-    <article aria-label="Réponse d'Escale" aria-busy={streaming} className="flex flex-col gap-3.25 rounded-[20px] border border-line bg-mint-lt px-5.25 py-5.25 sm:px-5.25">
+    <article aria-label={t("Réponse d'Escale", "Escale's answer")} aria-busy={streaming} className="flex flex-col gap-3.25 rounded-[20px] border border-line bg-mint-lt px-5.25 py-5.25 sm:px-5.25">
       <Trace steps={m.steps} streaming={streaming} />
       {streaming && !m.text && !m.steps.length && (
         <div className="flex flex-col gap-3.25">
           <p className="m-0 flex items-center gap-2 text-soft">
-            <Spinner /> Je lis ta question…
+            <Spinner /> {t("Je lis ta question…", "Reading your question…")}
           </p>
           <span className="bone" style={{ width: "89%", height: 16 }} />
           <span className="bone" style={{ width: "62%", height: 16 }} />
@@ -166,9 +167,9 @@ export function Answer({ m, anchor, onAsk, onRetry, busy }: { m: AssistantMessag
           <span className="flex text-violet">
             <Icon name="alert" size={18} />
           </span>
-          <span className="flex-1">{m.error ?? "La réponse n'a pas pu aboutir."}</span>
+          <span className="flex-1">{m.error ?? t("La réponse n'a pas pu aboutir.", "The answer could not be completed.")}</span>
           <button type="button" onClick={onRetry} disabled={busy} className="act min-h-11 rounded-xl bg-petrol px-5.25 text-sm font-semibold text-white hover:bg-petrol-dk disabled:opacity-60">
-            Réessayer
+            {t("Réessayer", "Try again")}
           </button>
         </div>
       )}

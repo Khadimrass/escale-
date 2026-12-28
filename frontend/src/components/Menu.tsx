@@ -1,6 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Choice, filterChoices, fold, rubber } from "../lib/choices";
 import { DrawnCheck } from "./ActionButton";
+import { t } from "../lib/langue";
 
 type Props<T> = {
   /** Ce que l'on choisit : « Passeport », « Monnaie »… */
@@ -170,7 +171,7 @@ export function Menu<T extends string | number>({ label, value, choices, onChang
         type="button"
         aria-haspopup="listbox"
         aria-expanded={state === "open"}
-        aria-label={`${label} : ${current?.label ?? empty}`}
+        aria-label={`${label}${t(" : ", ": ")}${current?.label ?? empty}`}
         onClick={() => (state === "open" ? close() : open())}
         onKeyDown={(e) => {
           if (state !== "open" && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
@@ -195,7 +196,7 @@ export function Menu<T extends string | number>({ label, value, choices, onChang
           <div ref={menu} onKeyDown={onKey} style={place.style} className={`pick__menu ${search ? "is-long" : ""} ${place.side} ${leaving}`}>
             <div className="pick__head" onPointerDown={pull} onPointerMove={pull} onPointerUp={pull} onPointerCancel={pull}>
               {label}
-              <button type="button" aria-label="Fermer" onClick={() => close()} className="pick__close">
+              <button type="button" aria-label={t("Fermer", "Close")} onClick={() => close()} className="pick__close">
                 <Stroke d="M6 6l12 12M18 6L6 18" size={22} />
               </button>
             </div>
@@ -205,7 +206,7 @@ export function Menu<T extends string | number>({ label, value, choices, onChang
                 <input
                   ref={field}
                   role="combobox"
-                  aria-label={`Chercher : ${label.toLowerCase()}`}
+                  aria-label={t(`Chercher : ${label.toLowerCase()}`, `Search: ${label.toLowerCase()}`)}
                   aria-expanded="true"
                   aria-controls={`${id}-list`}
                   aria-activedescendant={on}
@@ -222,7 +223,7 @@ export function Menu<T extends string | number>({ label, value, choices, onChang
               </div>
             )}
             <ul ref={list} id={`${id}-list`} role="listbox" aria-label={label} tabIndex={-1} aria-activedescendant={on} className="pick__list">
-              {rows.length === 0 && (loading ? [0, 1, 2].map((i) => <li key={i} aria-hidden="true" className="pick__option"><span className="bone" style={{ width: `${72 - i * 13}%`, height: 16 }} /></li>) : <li className="pick__empty">{onQuery && query.trim().length < 2 ? hint : `Rien ne correspond à « ${query} ».`}</li>)}
+              {rows.length === 0 && (loading ? [0, 1, 2].map((i) => <li key={i} aria-hidden="true" className="pick__option"><span className="bone" style={{ width: `${72 - i * 13}%`, height: 16 }} /></li>) : <li className="pick__empty">{onQuery && query.trim().length < 2 ? hint : t(`Rien ne correspond à « ${query} ».`, `Nothing matches "${query}".`)}</li>)}
               {rows.map((c, i) => {
                 const chosen = picked === null ? c.value === value : picked === i;
                 return (

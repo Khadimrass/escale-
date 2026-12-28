@@ -5,18 +5,19 @@ import type { Profile } from "../lib/types";
 import { Flag } from "./Flag";
 import { Icon } from "./Icon";
 import { Menu } from "./Menu";
+import { langue, t } from "../lib/langue";
 
 export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolean; profile: Profile; onClose: () => void; onSave: (p: Profile) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState(profile);
   const [airportQuery, setAirportQuery] = useState("");
-  const { data: options } = useQuery({ queryKey: ["options"], queryFn: api.options, staleTime: Infinity });
+  const { data: options } = useQuery({ queryKey: ["options", langue()], queryFn: api.options, staleTime: Infinity });
   const { data: airports, isFetching } = useQuery({
-    queryKey: ["airports", airportQuery],
+    queryKey: ["airports", airportQuery, langue()],
     queryFn: () => api.airports(airportQuery),
     enabled: airportQuery.trim().length >= 2 && open,
   });
-  const { data: home } = useQuery({ queryKey: ["airports", draft.home], queryFn: () => api.airports(draft.home), enabled: open, staleTime: Infinity });
+  const { data: home } = useQuery({ queryKey: ["airports", draft.home, langue()], queryFn: () => api.airports(draft.home), enabled: open, staleTime: Infinity });
 
   useEffect(() => {
     const d = ref.current;
@@ -50,29 +51,29 @@ export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolea
       >
         <div className="flex items-center gap-3.25">
           <h2 id="profile-title" className="m-0 flex items-center gap-2 font-display text-2xl font-semibold">
-            <Icon name="passport" size={22} /> Ton profil voyageur
+            <Icon name="passport" size={22} /> {t("Ton profil voyageur", "Your traveller profile")}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="act ml-auto flex size-12 flex-none items-center justify-center rounded-xl text-soft hover:bg-mint">
+          <button type="button" onClick={onClose} aria-label={t("Fermer", "Close")} className="act ml-auto flex size-12 flex-none items-center justify-center rounded-xl text-soft hover:bg-mint">
             <Icon name="close" />
           </button>
         </div>
-        <p className="m-0 text-sm text-soft">Escale vérifie chaque règle pour ce passeport et ces documents. Rien n'est envoyé ailleurs que pour répondre à tes questions.</p>
+        <p className="m-0 text-sm text-soft">{t("Escale vérifie chaque règle pour ce passeport et ces documents. Rien n'est envoyé ailleurs que pour répondre à tes questions.", "Escale checks every rule for this passport and these documents. Nothing is sent anywhere except to answer your questions.")}</p>
         <div className="grid gap-3.25 sm:grid-cols-2">
-          <Field label="Passeport">
-            <Menu floating label="Passeport" search="Chercher un pays" value={draft.passport} choices={countries} onChange={(v) => set("passport", v)} />
+          <Field label={t("Passeport", "Passport")}>
+            <Menu floating label={t("Passeport", "Passport")} search={t("Chercher un pays", "Find a country")} value={draft.passport} choices={countries} onChange={(v) => set("passport", v)} />
           </Field>
-          <Field label="Pays de résidence">
-            <Menu floating label="Pays de résidence" search="Chercher un pays" value={draft.residence} choices={countries} onChange={(v) => set("residence", v)} />
+          <Field label={t("Pays de résidence", "Country of residence")}>
+            <Menu floating label={t("Pays de résidence", "Country of residence")} search={t("Chercher un pays", "Find a country")} value={draft.residence} choices={countries} onChange={(v) => set("residence", v)} />
           </Field>
-          <Field label="Monnaie">
-            <Menu floating label="Monnaie" value={draft.currency} choices={(options?.currencies ?? [draft.currency]).map((c) => ({ value: c, label: c }))} onChange={(v) => set("currency", v)} />
+          <Field label={t("Monnaie", "Currency")}>
+            <Menu floating label={t("Monnaie", "Currency")} value={draft.currency} choices={(options?.currencies ?? [draft.currency]).map((c) => ({ value: c, label: c }))} onChange={(v) => set("currency", v)} />
           </Field>
-          <Field label="Aéroport de départ">
+          <Field label={t("Aéroport de départ", "Departure airport")}>
             <Menu
               floating
-              label="Aéroport de départ"
-              search="Ville ou code, ex. IST"
-              hint="Écris une ville ou un code d'aéroport."
+              label={t("Aéroport de départ", "Departure airport")}
+              search={t("Ville ou code, ex. IST", "City or code, e.g. IST")}
+              hint={t("Écris une ville ou un code d'aéroport.", "Type a city or an airport code.")}
               value={draft.home}
               selected={{ value: draft.home, label: homeCity ? `${homeCity} (${draft.home})` : draft.home }}
               choices={airportQuery.trim().length < 2 ? [] : (airports ?? []).map(place)}
@@ -83,7 +84,7 @@ export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolea
           </Field>
         </div>
         <fieldset className="m-0 rounded-xl border border-line p-3.25">
-          <legend className="px-1.25 text-sm font-semibold">Visas et titres que tu as déjà</legend>
+          <legend className="px-1.25 text-sm font-semibold">{t("Visas et titres que tu as déjà", "Visas and permits you already have")}</legend>
           <div className="grid gap-1.25 sm:grid-cols-2">
             {Object.entries(options?.documents ?? {}).map(([code, label]) => (
               <label key={code} className="tick text-[15px]">
@@ -99,10 +100,10 @@ export function ProfileDialog({ open, profile, onClose, onSave }: { open: boolea
         </fieldset>
         <div className="sticky -bottom-5.25 -mx-5.25 -mb-5.25 flex justify-end gap-3.25 border-t border-line bg-mint-lt p-5.25">
           <button type="button" onClick={onClose} className="act min-h-12 rounded-xl border-[1.5px] border-line bg-white px-5.25 font-semibold text-ink hover:border-ink">
-            Annuler
+            {t("Annuler", "Cancel")}
           </button>
           <button type="submit" className="act min-h-12 rounded-xl bg-petrol px-5.25 font-semibold text-white hover:bg-petrol-dk">
-            Enregistrer
+            {t("Enregistrer", "Save")}
           </button>
         </div>
       </form>

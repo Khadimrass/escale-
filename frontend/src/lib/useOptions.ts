@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "./api";
+import { langue } from "./langue";
 
 export function useOptions() {
-  return useQuery({ queryKey: ["options"], queryFn: api.options, staleTime: Infinity }).data;
+  return useQuery({ queryKey: ["options", langue()], placeholderData: keepPreviousData, queryFn: api.options, staleTime: Infinity }).data;
 }
 
 export function useCountryName() {
