@@ -130,6 +130,12 @@ export default function SourcesPage() {
           </table>
         </section>
         <Evaluation e={evaluation} waiting={scoring} />
+        <p className="m-0 text-[15px] text-on-petrol">
+          {t("Le code, les règles et les questions de l'évaluation sont publics :", "The code, the rules and the evaluation questions are public:")}{" "}
+          <a href="https://github.com/Khadimrass/escale-" target="_blank" rel="noreferrer" className="inline-block py-1.25 font-semibold text-white">
+            {t("voir sur GitHub", "see on GitHub")}
+          </a>
+        </p>
       </div>
     </>
   );

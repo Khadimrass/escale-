@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { Logo } from "./components/Brand";
 import { Icon } from "./components/Icon";
 import { Langues } from "./components/Langues";
@@ -17,13 +17,15 @@ const SourcesPage = lazy(() => import("./pages/Sources"));
 
 export default function App() {
   useLangue();
+  const { profile, setProfile, conversations } = useStore();
+  const { pathname } = useLocation();
+  const page = pathname === "/sources" ? t("Sources officielles", "Official sources") : conversations.find((c) => pathname === `/c/${c.id}`)?.title;
   useEffect(() =>
     titrer(
-      t("Escale : assistant de voyage", "Escale: travel assistant"),
+      page ? `${page} | Escale` : t("Escale : assistant de voyage", "Escale: travel assistant"),
       t("Escale, assistant IA de voyage : visas, escales, vols et budget, avec les sources officielles.", "Escale, an AI travel assistant: visas, layovers, flights and budget, with official sources."),
     ),
   );
-  const { profile, setProfile } = useStore();
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const [drawer, setDrawer] = useState(false);

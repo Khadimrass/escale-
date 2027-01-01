@@ -1,8 +1,8 @@
 import { changerLangue, type Langue, useLangue } from "../lib/langue";
 
 const CHOIX: [Langue, string, string][] = [
-  ["fr", "FR", "Français"],
-  ["en", "EN", "English"],
+  ["fr", "FR", "FR, français"],
+  ["en", "EN", "EN, English"],
 ];
 
 /** Le duo FR | EN. La pastille glisse vers la langue choisie. */
