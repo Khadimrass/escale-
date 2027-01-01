@@ -16,11 +16,13 @@
     "et-addis": {"title": "Ethiopian Airlines: stopovers in Addis Ababa", "publisher": "Ethiopian Airlines"},
     "passport-index": {"title": "Passport Index dataset: entry requirements by nationality", "publisher": "Ilya Ilyankou (open dataset)"},
     "google-flights": {"title": "Google Flights (through SerpApi): prices and times", "publisher": "Google"},
-    "taux-bce": {"title": "ECB reference exchange rates (Frankfurter API)", "publisher": "European Central Bank"}
+    "taux-bce": {"title": "ECB reference exchange rates (Frankfurter API)", "publisher": "European Central Bank"},
+    "ie-transit": {"title": "Immigration Service Delivery: the Irish transit visa", "publisher": "Irish Department of Justice"},
+    "za-transit": {"title": "South African Embassy in Paris: visa exemptions and transit", "publisher": "South African Department of International Relations"}
   },
   "countries": {
     "UE": "EU", "France": "France", "Pays-Bas": "Netherlands", "Allemagne": "Germany", "Espagne": "Spain", "Belgique": "Belgium", "Luxembourg": "Luxembourg",
-    "Grèce": "Greece", "Royaume-Uni": "United Kingdom", "Madagascar": "Madagascar", "Éthiopie": "Ethiopia", "Monde": "World"
+    "Grèce": "Greece", "Royaume-Uni": "United Kingdom", "Madagascar": "Madagascar", "Éthiopie": "Ethiopia", "Monde": "World", "Irlande": "Ireland", "Afrique du Sud": "South Africa"
   },
   "kinds": {
     "Règlement": "Regulation", "Liste officielle": "Official list", "Page officielle": "Official page", "Source secondaire": "Secondary source",

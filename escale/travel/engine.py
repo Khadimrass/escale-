@@ -51,6 +51,16 @@ ENTRY_DOCS = {
     "NZ": {"nz_visa"},
 }
 
+# Ce que prouve le fait d'habiter dans un pays : un titre de séjour ou, à défaut, un visa de long séjour de ce pays.
+RESIDENCE_DOCS = {
+    "US": {"us_residence"},
+    "CA": {"ca_residence"},
+    "GB": {"uk_residence"},
+    "JP": {"jp_residence"},
+    "AU": {"au_visa"},
+    "NZ": {"nz_visa"},
+}
+
 
 def _check(status: Status, title: str, detail: str, where: str | None = None, sources=None) -> Check:
     return Check(
@@ -73,6 +83,23 @@ def _schengen() -> set[str]:
 
 def _fr_overseas() -> set[str]:
     return set(_rules()["fr_overseas"]["territories"])
+
+
+def held_documents(profile: Profile) -> set[str]:
+    """Les documents déclarés, plus le titre de séjour que suppose le pays de résidence.
+
+    Habiter en France, c'est avoir un titre Schengen : il dispense de visa de transit aux Pays-Bas et permet d'aller en Allemagne.
+    """
+    docs = set(profile.documents)
+    home = profile.residence
+    if home and home != profile.passport:
+        if home in _schengen():
+            docs |= {"schengen_residence", "eu_residence"}
+        elif home in _rules()["eu_outside_schengen"]:
+            docs.add("eu_residence")
+        else:
+            docs |= RESIDENCE_DOCS.get(home, set())
+    return docs
 
 
 def _airport_label(iata: str) -> str:
@@ -122,7 +149,7 @@ def entry_check(profile: Profile, country: str, where: str, purpose: str) -> Che
             ),
             where,
         )
-    docs = set(profile.documents)
+    docs = held_documents(profile)
     zone = "SCHENGEN" if country in _schengen() else country
     if docs & ENTRY_DOCS.get(zone, set()):
         return _check(
@@ -155,7 +182,7 @@ def _schengen_airside(profile: Profile, state: str, iata: str, prev_country: str
     rules = _rules()["schengen"]
     name = ds.country_name(state)
     passport = profile.passport
-    docs = set(profile.documents)
+    docs = held_documents(profile)
 
     req = ds.entry_requirement(passport, state)
     if req.kind in ("citizen", "visa_free"):
@@ -324,7 +351,7 @@ def _airside_check(profile: Profile, country: str, iata: str, prev_country: str 
                     [uk["source"]],
                 )
             ]
-        if set(profile.documents) & set(uk["exempting_documents"]):
+        if held_documents(profile) & set(uk["exempting_documents"]):
             return [
                 _check(
                     Status.ok,
@@ -354,8 +381,29 @@ def _airside_check(profile: Profile, country: str, iata: str, prev_country: str 
         c.detail = rules["no_airside_transit"][country] + " " + c.detail
         return [c]
 
-    if country in rules["check_transit"]:
-        return [_check(Status.check, t(f"Transit — {name}", f"Transit: {name}"), rules["check_transit"][country], where)]
+    listed = rules["listed_transit"].get(country)
+    if listed and profile.passport in listed["list"]:
+        return [
+            _check(
+                Status.likely,
+                t(f"Visa de transit probablement requis — {name}", f"Transit visa probably required: {name}"),
+                listed["note"],
+                where,
+                [listed["source"]],
+            )
+        ]
+
+    if country in rules["check_transit"] and ds.entry_requirement(profile.passport, country).kind not in ("citizen", "visa_free"):
+        rule = rules["check_transit"][country]
+        return [
+            _check(
+                Status.check,
+                t(f"Transit — {name}", f"Transit: {name}"),
+                rule["note"],
+                where,
+                [rule["source"]] if rule.get("source") else [],
+            )
+        ]
 
     return [
         _check(

@@ -313,9 +313,31 @@
   "CA": "Le transit passe en général par l'immigration : visa de résident temporaire ou AVE (eTA) selon la nationalité."
  },
  "check_transit": {
-  "AU": "Le transit sans visa n'est possible que sous conditions (délai, nationalité) : vérifier auprès du Department of Home Affairs.",
-  "NZ": "Le transit exige souvent un visa de transit ou une NZeTA selon la nationalité : vérifier auprès d'Immigration New Zealand."
+  "AU": {
+   "note": "Le transit sans visa n'est possible que sous conditions (délai, nationalité) : vérifier auprès du Department of Home Affairs."
+  },
+  "NZ": {
+   "note": "Le transit exige souvent un visa de transit ou une NZeTA selon la nationalité : vérifier auprès d'Immigration New Zealand."
+  },
+  "IE": {
+   "note": "L'Irlande est hors de l'espace Schengen et a sa propre liste de pays soumis au visa de transit : vérifie-la sur le site de l'immigration irlandaise avant d'acheter.",
+   "source": "https://www.irishimmigration.ie/at-the-border/transit-including-transfer-visa-advice/"
+  }
  },
+ "listed_transit": {
+  "ZA": {
+   "list": [
+    "BD",
+    "PK"
+   ],
+   "note": "Depuis août 2022, l'Afrique du Sud demande à nouveau un visa de transit aux passeports du Bangladesh et du Pakistan : confirme auprès de son ambassade s'il vaut aussi sans sortir de l'aéroport.",
+   "source": "https://dirco.gov.za/paris/wp-content/uploads/sites/6/2024/12/COUNTRIES-EXEMPT-FROM-VISAS.pdf"
+  }
+ },
+ "eu_outside_schengen": [
+  "CY",
+  "IE"
+ ],
  "layover": {
   "long_hours": 6,
   "very_long_hours": 12,
