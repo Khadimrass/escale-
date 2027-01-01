@@ -116,7 +116,61 @@ CITY_AIRPORTS = {
     "izmir": "ADB",
     "abidjan": "ABJ",
 }
-HOME_AIRPORTS = {"TR": "IST", "SN": "DSS", "FR": "CDG", "MG": "TNR", "MA": "CMN", "CI": "ABJ", "BE": "BRU", "DE": "FRA", "NL": "AMS"}
+# Aéroports fermés ou sans vols de ligne, encore présents dans le jeu de données : un billet n'y mène pas.
+WITHOUT_AIRLINES = {"ISL", "DKR", "TXL", "THF", "SXF", "PNH", "LBG"}
+HOME_AIRPORTS = {
+    "US": "JFK",
+    "GB": "LHR",
+    "CA": "YUL",
+    "IT": "FCO",
+    "ES": "MAD",
+    "PT": "LIS",
+    "CH": "GVA",
+    "SE": "ARN",
+    "NO": "OSL",
+    "DK": "CPH",
+    "AT": "VIE",
+    "ML": "BKO",
+    "GN": "CKY",
+    "MR": "NKC",
+    "GM": "BJL",
+    "BF": "OUA",
+    "NE": "NIM",
+    "TG": "LFW",
+    "BJ": "COO",
+    "GH": "ACC",
+    "NG": "LOS",
+    "CM": "DLA",
+    "GA": "LBV",
+    "CG": "BZV",
+    "CD": "FIH",
+    "TD": "NDJ",
+    "CV": "RAI",
+    "GW": "OXB",
+    "TN": "TUN",
+    "DZ": "ALG",
+    "EG": "CAI",
+    "ET": "ADD",
+    "KE": "NBO",
+    "ZA": "JNB",
+    "KM": "HAH",
+    "DJ": "JIB",
+    "AE": "DXB",
+    "QA": "DOH",
+    "SA": "JED",
+    "IN": "DEL",
+    "CN": "PEK",
+    "JP": "NRT",
+    "TR": "IST",
+    "SN": "DSS",
+    "FR": "CDG",
+    "MG": "TNR",
+    "MA": "CMN",
+    "CI": "ABJ",
+    "BE": "BRU",
+    "DE": "FRA",
+    "NL": "AMS",
+}
 
 
 def resolve_airport(value: str) -> str:
@@ -129,6 +183,8 @@ def resolve_airport(value: str) -> str:
         return next(code for k, code in CITY_AIRPORTS.items() if store.fold(k) == folded)
     best = None
     for code, ap in ds.airports().items():
+        if code in WITHOUT_AIRLINES:
+            continue
         city, name = store.fold(ap.get("city") or ""), store.fold(ap.get("name") or "")
         if folded and (city == folded or folded in name):
             # On préfère le grand aéroport international de la ville.
@@ -171,7 +227,10 @@ def home_airport(profile: Profile, preferred: str | None = None) -> str:
     if preferred and ds.airport(preferred):
         return preferred.upper()
     country = profile.residence or profile.passport
-    return HOME_AIRPORTS.get(country) or next((c for c, a in ds.airports().items() if a["country"] == country), "IST")
+    return HOME_AIRPORTS.get(country) or next(
+        (c for c, a in ds.airports().items() if a["country"] == country and c not in WITHOUT_AIRLINES and "nternational" in a["name"]),
+        "IST",
+    )
 
 
 def check_route(

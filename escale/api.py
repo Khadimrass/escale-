@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
-from . import agent, langue
+from . import agent, langue, tools
 from .kb import store
 from .langue import t
 from .travel import datastore as ds
@@ -108,14 +108,17 @@ def airports(q: str = Query(..., min_length=2, max_length=40), limit: int = Quer
     ql = store.fold(q)
     results = []
     for code, ap in ds.airports().items():
+        if code in tools.WITHOUT_AIRLINES and code.lower() != ql:
+            continue
         city, name = store.fold(ap["city"]), store.fold(ap["name"])
         score = 0 if code.lower() == ql else 1 if city.startswith(ql) else 2 if ql in name or ql in city else None
         if score is not None:
-            results.append((score, ap["city"], code, ap))
+            main = code in tools.HOME_AIRPORTS.values() or code in tools.CITY_AIRPORTS.values()
+            results.append((score, not main, not ("international" in name or city in name), ap["city"], code, ap))
     results.sort()
     return [
         {"code": code, "city": ap["city"], "name": ap["name"], "country": ds.country_name(ap["country"])}
-        for _, _, code, ap in results[:limit]
+        for *_, code, ap in results[:limit]
     ]
 
 
